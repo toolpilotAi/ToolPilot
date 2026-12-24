@@ -1,74 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#d8c9ae">
-  <title>ToolPilot Analytics</title>
-  <style>
-    :root{--bg:#eee5d4;--panel:#f7f0e3;--ink:#30251f;--muted:#75685a;--maroon:#713d49;--maroon2:#8b5360;--olive:#596344;--line:#d8c9ae;--sand:#e6d8c1}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 5%,#d9d0b6 0,transparent 28%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-    .shell{max-width:1120px;margin:auto;padding:32px 22px 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:38px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:-.4px}.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--maroon);color:#f8edda;font-size:20px}.private{display:flex;align-items:center;gap:8px;border:1px solid #c7b99f;border-radius:99px;padding:8px 12px;color:var(--olive);font-size:12px;font-weight:700;background:#f5eddf}
-    .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;margin-bottom:26px}.eyebrow{color:var(--olive);font-size:11px;font-weight:800;letter-spacing:1.7px;margin:0 0 10px}.hero h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;line-height:1.04;margin:0}.sub{color:var(--muted);max-width:590px;line-height:1.65;margin:12px 0 0;font-size:14px}.date{color:var(--muted);font-size:12px;white-space:nowrap}
-    .notice{display:flex;gap:13px;align-items:flex-start;padding:17px 18px;border:1px solid #cbbb9f;background:#f4ead8;border-radius:16px;margin:26px 0}.notice-icon{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#e2d5bb;color:var(--maroon);display:grid;place-items:center;font-weight:900}.notice strong{display:block;font-size:13px;margin:1px 0 5px}.notice p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.metric,.panel{background:rgba(248,241,228,.88);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(69,49,34,.045)}.metric{padding:18px}.metric-label{color:var(--muted);font-size:12px;font-weight:650}.metric-value{font-size:30px;font-weight:800;letter-spacing:-1px;margin:13px 0 5px;color:var(--maroon)}.metric-foot{font-size:11px;color:var(--muted)}
-    .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 13px}.section-head h2{font-size:17px;margin:0;letter-spacing:-.3px}.section-head span{font-size:11px;color:var(--muted)}
-    .panel{padding:20px}.empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:5px}
-    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th{color:var(--muted);font-weight:700;padding:11px;border-bottom:1px solid var(--line)}td{padding:13px 11px;border-bottom:1px solid #e5dac8;color:var(--ink)}tr:last-child td{border-bottom:0}
-    .bottom{margin-top:28px;text-align:center;color:var(--muted);font-size:11px}.bottom a{color:var(--maroon);text-decoration:none;font-weight:700}
-    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{display:block}.date{display:block;margin-top:15px}.shell{padding:22px 15px 42px}}
-    @media(max-width:390px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.private{font-size:10px}}
-  </style>
-</head>
-<body>
-  <div class="shell">
-    <header class="top">
-      <div class="brand"><span class="mark">✦</span><span>ToolPilot <span style="color:var(--muted);font-weight:500">/ Analytics</span></span></div>
-      <div class="private">◈ &nbsp; ANALYTICS SNAPSHOT · ACCESS CONTROL PENDING</div>
-    </header>
-    <main>
-      <section class="hero">
-        <div><p class="eyebrow">PERFORMANCE OVERVIEW</p><h1>Your website, in numbers.</h1><p class="sub">A single place to understand visits, popular pages and affiliate link activity across ToolPilot.</p></div>
-        <span class="date">GA4 snapshot · 5 Dec 2026 · Asia/Kolkata</span>
-      </section>
-      <section class="notice" role="status">
-        <div class="notice-icon">i</div>
-        <div><strong>Current GA4 data uploaded. Automatic live refresh and password protection are still pending.</strong><p>This is a read-only snapshot fetched from the ToolPilot GA4 property through HYPD on 5 Dec 2026. The page is currently public: do not treat it as private until server-side password protection is added. Firebase setup is intentionally deferred.</p></div>
-      </section>
-      <section class="grid" aria-label="Key metrics">
-        <article class="metric"><div class="metric-label">Sessions · last 7 days</div><div class="metric-value">31</div><div class="metric-foot">GA4 sessions · today: no rows reported</div></article>
-        <article class="metric"><div class="metric-label">Page views · last 30 days</div><div class="metric-value">137</div><div class="metric-foot">Repeated views are included</div></article>
-        <article class="metric"><div class="metric-label">Affiliate clicks</div><div class="metric-value">0</div><div class="metric-foot">No affiliate_click event recorded in last 30 days</div></article>
-        <article class="metric"><div class="metric-label">Top traffic source</div><div class="metric-value">Direct</div><div class="metric-foot">25 sessions in source breakdown</div></article>
-      </section>
-      <div class="section-head"><h2>Affiliate link activity</h2><span>Partner-wise click report</span></div>
-      <section class="panel"><div class="empty"><b>No affiliate_click events recorded</b>GA4 returned 0 events for this event name over the last 30 days. Generic click events (3) were seen, but they do not confirm partner-level affiliate tracking. Partner-wise click totals will appear once the dedicated event is received.</div></section>
-      <div class="section-head"><h2>Most visited pages</h2><span>Page performance</span></div>
-      <section class="panel"><div class="table-wrap"><table><thead><tr><th>Page path</th><th>Views</th><th>Sessions</th></tr></thead><tbody>
-        <tr><td>/</td><td>88</td><td>15</td></tr>
-        <tr><td>/ToolPilot/</td><td>25</td><td>16</td></tr>
-        <tr><td>/ToolPilot/index.html</td><td>5</td><td>1</td></tr>
-        <tr><td>/ToolPilot/about.html</td><td>4</td><td>1</td></tr>
-        <tr><td>/ToolPilot/blog.html</td><td>3</td><td>2</td></tr>
-        <tr><td>/metricool</td><td>3</td><td>1</td></tr>
-        <tr><td>/buildy</td><td>2</td><td>2</td></tr>
-        <tr><td>/ToolPilot/contact.html</td><td>1</td><td>1</td></tr>
-        <tr><td>/ToolPilot/elementor.html</td><td>1</td><td>1</td></tr>
-        <tr><td>/ToolPilot/guides.html</td><td>1</td><td>1</td></tr>
-        <tr><td>/ToolPilot/privacy.html</td><td>1</td><td>1</td></tr>
-        <tr><td>/blog</td><td>1</td><td>1</td></tr>
-        <tr><td>/blog-social-media-tools</td><td>1</td><td>1</td></tr>
-        <tr><td>/guides</td><td>1</td><td>1</td></tr>
-        </tbody></table></div><p class="metric-foot" style="margin:14px 2px 0">Top 14 paths · last 30 days · 137 total page views across the property.</p></section>
-      <div class="section-head"><h2>Traffic sources</h2><span>Where visitors come from</span></div>
-      <section class="panel"><div class="table-wrap"><table><thead><tr><th>Channel group</th><th>Sessions</th><th>Users</th></tr></thead><tbody>
-        <tr><td>Direct</td><td>25</td><td>25</td></tr>
-        <tr><td>AI Assistant</td><td>6</td><td>4</td></tr>
-        <tr><td>Unassigned</td><td>3</td><td>3</td></tr>
-        </tbody></table></div><p class="metric-foot" style="margin:14px 2px 0">Source rows are shown as returned by GA4; their session subtotal may not exactly match the headline total.</p></section>
-    </main>
-    <footer class="bottom">ToolPilot Analytics · Snapshot fetched 5 Dec 2026 · <a href="./">Back to ToolPilot</a></footer>
-  </div>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#d8c9ae">
+<title>ToolPilot Analytics</title>
+<style>
+:root{--bg:#eee5d4;--panel:#f7f0e3;--ink:#30251f;--muted:#75685a;--maroon:#713d49;--olive:#596344;--line:#d8c9ae}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:22px}
+main{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,5vw,42px);box-shadow:0 12px 35px #4531220d}
+.brand{font-weight:800;color:var(--maroon);letter-spacing:.2px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--olive);margin:28px 0 10px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:0 0 14px}p{color:var(--muted);line-height:1.7;font-size:14px}
+.notice{border-left:4px solid var(--maroon);padding:12px 16px;background:#eee3d1;border-radius:8px;margin:22px 0}
+a{display:inline-block;margin-top:10px;background:var(--maroon);color:#fff5e6;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700;font-size:13px}
+</style></head>
+<body><main>
+<div class="brand">✦ ToolPilot / Analytics</div>
+<p class="eyebrow">DASHBOARD SETUP IN PROGRESS</p>
+<h1>Analytics dashboard is being secured.</h1>
+<p>This page does not currently provide live analytics. Historical snapshot figures have been removed so private traffic information is not displayed on a public page.</p>
+<div class="notice"><strong>Access protection is not active yet.</strong><p>Do not publish private analytics or Firebase credentials here. A real private dashboard needs server-side authentication and a protected data source; hiding a page or adding a client-side password is not sufficient.</p></div>
+<a href="./">Back to ToolPilot ↗</a>
+</main></body></html>
