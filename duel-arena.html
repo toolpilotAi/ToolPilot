@@ -73,36 +73,97 @@ function init3D(){
 }
 function resize3D(){if(!renderer3d)return;let host=$('arena3d'),w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer3d.setSize(w,h,false);camera3d.aspect=w/h;camera3d.updateProjectionMatrix()}
 function make3DFighter(id){
- const root=new THREE.Group(),tone=['#d9a47d','#b97958','#f0c49d','#9c624c'][id%4],skin=mat(tone),cloth=mat(['#171d2c','#26243b','#3c241d','#d5e0ec','#26364b'][id%5]),accent=mat(C[id][2],.36,.22),dark=mat(0x111522),metal=mat(0x8798ac,.3,.8);
- const sphere=new THREE.SphereGeometry(1,24,18),capsule=new THREE.CapsuleGeometry(.22,.52,5,10);
- const torso=mesh(new THREE.CapsuleGeometry(id===11||id===12?.55:.36,id===11||id===12?.55:.5,8,14),cloth,root,[0,1.22,0]);
- mesh(new THREE.SphereGeometry(id===11||id===12?.43:.29,24,18),skin,root,[0,2.08,0]);
- const headgear=mesh(new THREE.SphereGeometry(id===11||id===12?.46:.32,20,12,0,Math.PI*2,0,Math.PI/2),id===11?mat(0x765338):id===12?mat(0xf1e7d8):id===15?metal:cloth,root,[0,2.23,0]);
- if(id===3){let mask=mesh(new THREE.SphereGeometry(.34,20,14),mat(0xc49a53),root,[0,2.08,.06]);mask.scale.set(1,.95,.8);mesh(new THREE.BoxGeometry(.42,.09,.05),dark,root,[0,2.1,.34])}
- if(id===11||id===12){for(let side of [-1,1]){let ear=mesh(new THREE.SphereGeometry(.17,16,12),id===11?mat(0x4c3527):mat(0xf3eee5),root,[side*.34,2.48,0]);}}
- if(id===13||id===14){for(let side of [-1,1]){let horn=mesh(new THREE.ConeGeometry(.16,.72,12),mat(id===13?0x54c9a5:0x79b98b),root,[side*.34,2.58,0]);horn.rotation.z=side*.38}}
- if(id===19){let snout=mesh(new THREE.SphereGeometry(.2,16,12),mat(0xef9a45),root,[0,2.02,.26]);snout.scale.set(1,.65,1)}
- if(id===15){mesh(new THREE.BoxGeometry(.58,.24,.12),metal,root,[0,2.13,.27]);mesh(new THREE.BoxGeometry(.22,.08,.04),mat(0xffd86b,.2,.2),root,[0,2.13,.35])}
- // Distinct hair / helmet silhouettes.
- if([0,1,4,5,6,7,8,9,10,16,17,20].includes(id)){let hair=mesh(new THREE.SphereGeometry(.34,18,12),id===0?mat(0x171b25):id===1?mat(0x9b3824):id===4?mat(0xdacb9b):id===5?mat(0x3b3028):id===17?mat(0x4b1c32):accent,root,[0,2.36,0]);hair.scale.set(1,.7,1);for(let k=0;k<(id===0?5:3);k++){let spike=mesh(new THREE.ConeGeometry(.12,.42,8),hair.material,root,[(k-2)*.13,2.62+(k%2)*.07,0]);spike.rotation.z=(k-2)*-.28}} 
- // Shoulder armor and chest emblem vary by fighter.
- for(let side of [-1,1]){let shoulder=mesh(new THREE.SphereGeometry(id===10||id===15?.28:.22,16,12),[5,6,9,10,15,16].includes(id)?metal:accent,root,[side*.43,1.55,0]);shoulder.scale.set(1,.8,1)}
- mesh(new THREE.BoxGeometry(.15,.5,.12),accent,root,[0,1.28,.34]);
- // Articulated arms and legs; pivots make punch / kick motion readable in 3D.
- const limbs={arms:[],legs:[]};
- for(let side of [-1,1]){
-  let arm=new THREE.Group();arm.position.set(side*.48,1.48,0);root.add(arm);mesh(new THREE.CapsuleGeometry(.13,.43,5,10),cloth,arm,[0,-.29,0]);mesh(new THREE.SphereGeometry(.14,14,10),skin,arm,[0,-.58,.02]);limbs.arms.push(arm);
-  let leg=new THREE.Group();leg.position.set(side*.2,.76,0);root.add(leg);mesh(new THREE.CapsuleGeometry(.17,.5,5,10),cloth,leg,[0,-.31,0]);mesh(new THREE.BoxGeometry(.28,.14,.48),dark,leg,[0,-.64,.12]);limbs.legs.push(leg);
+ const root=new THREE.Group(),animal=id===11||id===12,robot=id===15,wood=id===18,dino=id===19,ogre=id===13||id===14;
+ const skinTone=[0xc98d68,0xb97758,0xe0ad87,0x875b48,0xd6a17b,0xc18b6b,0xc58d70,0xd2a17e,0xf0c6a0,0x9b6d58,0xb98563][id%11];
+ const skin=mat(animal?(id===11?0x765039:0xf0e9df):robot?0x8499aa:wood?0x99764c:ogre?0x5caa88:dino?0xe87939:skinTone,.72);
+ const cloth=mat([0x171d2c,0x9b3428,0x3b2420,0x272b38,0x26364b,0x3a3029,0x4c286d,0x3970a0,0xd65a92,0x333e4b,0x356c4a,0x765039,0xf0e9df,0x2c7465,0x3d805f,0x718b9c,0xb68a35,0x842d50,0x9a784e,0xe87939,0xd29a32][id],.68);
+ const accent=mat(C[id][2],.38,.18),dark=mat(0x111522),metal=mat(0x8798ac,.28,.82),hairMat=mat([0x151923,0x9b3824,0x171717,0x28202b,0xe3c99d,0x332b24,0x17151d,0x171d28,0x281c25,0x282d35,0x39251c][id%11]);
+ const ball=(parent,material,pos,scale,segments=24)=>{let m=mesh(new THREE.SphereGeometry(1,segments,Math.max(12,Math.floor(segments*.72))),material,parent,pos);m.scale.set(...scale);return m};
+ const capsule=(parent,material,pos,rad,len)=>mesh(new THREE.CapsuleGeometry(rad,len,7,14),material,parent,pos);
+ const torso=ball(root,animal?skin:cloth,[0,1.27,0],animal?[.55,.69,.39]:robot?[.48,.67,.32]:ogre?[.52,.72,.36]:[.39,.64,.29],32);
+ if(!animal&&!robot&&!wood&&!dino){
+  // Athletic chest, shoulders and abdominal definition.
+  ball(root,cloth,[0,1.53,.235],[.34,.25,.13]);for(let side of [-1,1]){ball(root,cloth,[side*.19,1.18,.245],[.145,.13,.095]);ball(root,skin,[side*.4,1.53,0],[.2,.2,.2])}
+  for(let y of [1.16,1.31,1.46])ball(root,dark,[0,y,.282],[.12,.045,.018],16);
  }
- if(id===6||id===13||id===14){let cape=mesh(new THREE.ConeGeometry(.6,1.35,4),accent,root,[0,1.15,-.34]);cape.rotation.x=Math.PI}
- if(id===18){for(let y=0;y<4;y++){let band=mesh(new THREE.TorusGeometry(.37-y*.025,.035,6,20),mat(0x8c6944),root,[0,1.05+y*.27,0]);band.rotation.x=Math.PI/2}}
- root.userData={limbs,accent,torso,id};return root;
+ const neck=capsule(root,skin,[0,1.82,0],animal?.19:.13,.2);
+ const head=ball(root,skin,[0,2.13,0],animal?[.39,.43,.34]:robot?[.32,.36,.3]:wood?[.31,.36,.29]:dino?[.37,.3,.4]:[.29,.36,.28],32);
+ if(animal){
+  for(let side of [-1,1]){ball(root,skin,[side*.29,2.44,0],[.17,.2,.12]);ball(root,dark,[side*.13,2.2,.29],[.045,.06,.025],16)}
+  ball(root,skin,[0,1.98,.3],[.24,.17,.18]);ball(root,dark,[0,2.02,.46],[.075,.045,.025],16);
+ }else if(dino){
+  ball(root,skin,[0,2.02,.31],[.25,.17,.29]);for(let side of [-1,1])ball(root,dark,[side*.17,2.2,.23],[.045,.055,.025],16);
+  for(let k=0;k<5;k++){let spike=mesh(new THREE.ConeGeometry(.07,.24,8),accent,root,[-.2+k*.1,2.4-Math.abs(2-k)*.035,-.05]);spike.rotation.z=.2}
+ }else{
+  // Face planes, ears, jaw, nose, mouth, eyes and brows make the head read as a face.
+  ball(root,skin,[0,1.99,.12],[.235,.2,.21]);for(let side of [-1,1]){
+   ball(root,skin,[side*.3,2.13,0],[.065,.105,.06],16);
+   ball(root,mat(0xf4eee5),[side*.115,2.17,.252],[.066,.052,.026],16);
+   ball(root,mat(id===13||id===14?0x65ffbd:0x24202a),[side*.115,2.17,.276],[.026,.032,.012],16);
+   let brow=ball(root,hairMat,[side*.115,2.245,.25],[.083,.022,.025],16);brow.rotation.z=side*-.12;
+  }
+  ball(root,skin,[0,2.105,.29],[.052,.08,.055],16);ball(root,dark,[0,1.995,.293],[.085,.018,.018],16);
+  // Hair / helmet silhouettes are character-specific, not a generic sphere.
+  if([0,1,4,5,7,8,10,16,17,20].includes(id)){
+   ball(root,hairMat,[0,2.39,-.005],[.32,.19,.31],24);
+   let spikes=id===0?7:id===1?4:id===4?3:2;for(let k=0;k<spikes;k++){let x=(k-(spikes-1)/2)*.105,sp=mesh(new THREE.ConeGeometry(.105,.34+(k%2)*.1,9),hairMat,root,[x,2.56+(k%2)*.035,-.015]);sp.rotation.z=-x*.8}
+   if(id===1){let pony=capsule(root,hairMat,[0,2.3,-.34],.09,.36);pony.rotation.x=Math.PI/2}
+  }else if(id===3){ball(root,mat(0xb58a45,.3,.7),[0,2.14,.02],[.34,.37,.33]);ball(root,dark,[0,2.14,.3],[.25,.08,.055])}
+  else if(id===6){let helmet=ball(root,metal,[0,2.36,0],[.35,.23,.34]);ball(root,accent,[0,2.17,.28],[.2,.07,.06])}
+  else if(id===9){ball(root,metal,[0,2.35,0],[.34,.22,.32]);ball(root,mat(0x49dfff,.2,.5),[0,2.15,.27],[.23,.065,.04])}
+  else {ball(root,cloth,[0,2.37,-.02],[.34,.22,.32])}
+ }
+ if(ogre){for(let side of [-1,1]){let horn=mesh(new THREE.ConeGeometry(.12,.62,12),mat(0xd4d2a2),root,[side*.25,2.62,-.02]);horn.rotation.z=side*.35}}
+ if(id===15){ball(root,metal,[0,2.14,.18],[.28,.28,.22]);ball(root,mat(0xffdf72,.2,.2),[0,2.18,.37],[.15,.055,.035])}
+ if(id===3){for(let side of [-1,1])ball(root,mat(0xc99a4d,.25,.55),[side*.34,1.48,0],[.25,.23,.25])}
+ // Outfit structure: collar, belt, gloves, bracers, trousers and boots.
+ if(!animal&&!dino&&!wood){let collar=mesh(new THREE.TorusGeometry(.19,.045,8,24),accent,root,[0,1.77,0]);collar.rotation.x=Math.PI/2}
+ let belt=mesh(new THREE.BoxGeometry(animal?.62:.48,.09,.35),id===15?metal:dark,root,[0,.91,0]);ball(root,accent,[0,.92,.19],[.075,.065,.025],16);
+ const limbs={arms:[],forearms:[],legs:[],shins:[],torso,head,style:id};
+ for(let side of [-1,1]){
+  let shoulder=new THREE.Group();shoulder.position.set(side*(animal?.46:.42),1.59,0);root.add(shoulder);
+  ball(shoulder,animal?skin:cloth,[0,-.04,0],[animal?.24:.2,animal?.26:.22,.22]);
+  capsule(shoulder,animal?skin:cloth,[0,-.28,0],animal?.16:.125,.36);
+  let elbow=new THREE.Group();elbow.position.set(0,-.49,0);shoulder.add(elbow);
+  capsule(elbow,animal?skin:cloth,[0,-.18,0],animal?.14:.105,.28);
+  ball(elbow,animal?skin:dark,[0,-.37,.025],[.15,.13,.16]);
+  if(!animal&&!robot){let wrap=mesh(new THREE.TorusGeometry(.12,.035,7,16),accent,[0,0,0],[0,0,0]);elbow.add(wrap);wrap.position.set(0,-.31,0);wrap.rotation.x=Math.PI/2}
+  limbs.arms.push(shoulder);limbs.forearms.push(elbow);
+  let thigh=new THREE.Group();thigh.position.set(side*(animal?.22:.19),.83,0);root.add(thigh);
+  capsule(thigh,animal?skin:cloth,[0,-.27,0],animal?.2:.155,.48);
+  let knee=new THREE.Group();knee.position.set(0,-.52,0);thigh.add(knee);
+  capsule(knee,animal?skin:cloth,[0,-.2,0],animal?.16:.12,.34);
+  let boot=mesh(new THREE.BoxGeometry(animal?.34:.29,.18,.48),animal?dark:accent,knee,[0,-.43,.11]);boot.rotation.x=-.08;
+  limbs.legs.push(thigh);limbs.shins.push(knee);
+ }
+ if(id===6||id===13||id===14){let cape=mesh(new THREE.ConeGeometry(.48,1.05,5),accent,root,[0,1.18,-.34]);cape.rotation.x=Math.PI}
+ if(id===18){for(let y=0;y<4;y++){let band=mesh(new THREE.TorusGeometry(.38-y*.025,.04,8,24),mat(0x8c6944),root,[0,1.05+y*.27,0]);band.rotation.x=Math.PI/2}}
+ root.userData={limbs,accent,torso,head,id};return root;
 }
 function build3DFighters(){if(!scene3d)return;models3d.forEach(m=>scene3d.remove(m));models3d=[];for(let i=0;i<2;i++){let id=(match.characterIds||sel)[i],model=make3DFighter(id);scene3d.add(model);models3d.push(model)}}
-function update3DFighter(model,p,i){let id=(match.characterIds||sel)[i],f=model.userData.limbs,walk=Math.sin(p.anim)*.55;model.position.set((p.x-800)/82,(650-p.y)/95,i===0?.35:-.35);model.rotation.y=p.face>0?Math.PI/2:-Math.PI/2;model.userData.torso.rotation.z=p.stun>0?Math.sin(p.anim*5)*.13:0;f.legs[0].rotation.x=walk;f.legs[1].rotation.x=-walk;f.arms[0].rotation.x=-walk*.65;f.arms[1].rotation.x=walk*.65;
- if(p.attack>0){if(p.attackKind==='punch')f.arms[1].rotation.x=-1.65;else if(p.attackKind==='kick')f.legs[1].rotation.x=-1.45;else {f.arms[0].rotation.x=-1.8;f.arms[1].rotation.x=-1.8}}
- if(p.block){f.arms[0].rotation.x=-1.1;f.arms[1].rotation.x=-1.1}
- model.scale.setScalar(id===11||id===12?1.16:id===19?.72:1);
+function update3DFighter(model,p,i){
+ const id=(match.characterIds||sel)[i],f=model.userData.limbs,walk=Math.sin(p.anim)*.48,phase=p.anim;
+ model.position.set((p.x-800)/82,(650-p.y)/95,i===0?.35:-.35);model.rotation.y=p.face>0?Math.PI/2:-Math.PI/2;
+ model.userData.torso.rotation.z=p.stun>0?Math.sin(phase*5)*.13:0;
+ f.legs[0].rotation.x=walk;f.legs[1].rotation.x=-walk;f.shins[0].rotation.x=Math.max(0,-walk)*.7;f.shins[1].rotation.x=Math.max(0,walk)*.7;
+ f.arms[0].rotation.x=-.18-walk*.35;f.arms[1].rotation.x=-.18+walk*.35;f.forearms[0].rotation.x=-.25;f.forearms[1].rotation.x=-.25;
+ // Individual stance signatures: TKD, capoeira, wrestling, boxing, kung fu, animal and cyborg styles.
+ const stance=[
+  [0,0],[.12,-.35],[.5,-.55],[-.25,.2],[.05,-.15],[-.18,.12],[.25,-.2],[-.2,.3],[.38,-.4],[-.1,.05],[.15,-.22],[0,0],[0,0],[.2,-.15],[.3,-.2],[0,0],[-.12,.28],[.2,-.25],[0,0],[0,0],[.45,-.5]
+ ][id]||[0,0];
+ f.arms[0].rotation.z=stance[0];f.arms[1].rotation.z=stance[1];
+ if(p.block){f.arms[0].rotation.x=-1.05;f.arms[1].rotation.x=-1.05;f.forearms[0].rotation.x=-.65;f.forearms[1].rotation.x=-.65}
+ if(p.attack>0){
+  const special=p.attackKind==='special',heavy=p.attackKind==='kick';
+  if(id===1||id===2||id===8||id===20){f.legs[1].rotation.x=heavy?-2.05:special?-1.5:-.5;f.legs[1].rotation.z=id===2||id===20?-.7:0;f.arms[0].rotation.x=-.9;f.arms[1].rotation.x=-.5}
+  else if(id===3||id===11||id===12){f.arms[0].rotation.x=-1.7;f.arms[1].rotation.x=-1.8;f.arms[0].rotation.z=-.35;f.arms[1].rotation.z=.35;f.legs[1].rotation.x=heavy?-1.2:-.25}
+  else if(id===6||id===13||id===14){f.arms[0].rotation.x=-1.6;f.arms[1].rotation.x=-1.8;f.forearms[1].rotation.x=-.8;f.legs[1].rotation.x=heavy?-1.3:-.25}
+  else if(id===15){f.arms[1].rotation.x=-2.25;f.forearms[1].rotation.x=-.2;f.arms[0].rotation.x=special?-2:-.5;f.legs[1].rotation.x=heavy?-1.3:0}
+  else if(id===7||id===10||id===16||id===17){f.arms[1].rotation.x=-1.9;f.forearms[1].rotation.x=-.9;f.arms[0].rotation.x=special?-1.7:-.75;f.legs[1].rotation.x=heavy?-1.65:-.15}
+  else {f.arms[1].rotation.x=special?-2.15:-1.8;f.forearms[1].rotation.x=-.65;f.arms[0].rotation.x=special?-1.65:-.45;f.legs[1].rotation.x=heavy?-1.55:0}
+  if(special){f.arms[0].rotation.z=Math.sin(phase*9)*.5;f.arms[1].rotation.z=-Math.sin(phase*9)*.5}
+ }
+ model.scale.setScalar(id===11||id===12?1.22:id===19?.78:id===13||id===14?1.12:1);
 }
 function drawArena(){if(!renderer3d||!scene3d)return;match?.fighters.forEach((p,i)=>{if(models3d[i])update3DFighter(models3d[i],p,i)});fx3d.forEach((f,i)=>{f.life-=.016;f.mesh.scale.setScalar(1+(1-f.life)*2);f.mesh.material.opacity=Math.max(0,f.life);if(f.life<=0){scene3d.remove(f.mesh);scene3d.remove(f.mesh);fx3d.splice(i,1)}});match?.fx.forEach(f=>{if(!f._3d){let m=mesh(new THREE.SphereGeometry(.3,16,12),new THREE.MeshBasicMaterial({color:f.col,transparent:true,opacity:.85}),scene3d,[(f.x-800)/82,Math.max(.5,(650-f.y)/95)+1,0]);f._3d=true;fx3d.push({mesh:m,life:.65})}});renderer3d.render(scene3d,camera3d)}
 function drawFighter(x,p,i){let id=(match.characterIds||sel)[i],col=C[id][2],f=p.face,bob=Math.sin(p.anim)*4,scale=1.48;x.save();x.translate(p.x,p.y);x.scale(f*scale*(id===11||id===12?1.24:id===19?.78:1),scale*(id===11||id===12?1.08:id===19?.82:1));x.shadowColor=col;x.shadowBlur=24;x.fillStyle='#0009';x.beginPath();x.ellipse(0,3,48,9,0,0,Math.PI*2);x.fill();x.shadowBlur=0;
