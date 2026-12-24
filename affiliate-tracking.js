@@ -9,7 +9,9 @@
     {host:"mtr.cool",name:"Metricool"},
     {host:"systeme.io",name:"systeme.io"},
     {host:"buildyai.com",name:"Buildy.ai"},
-    {host:"buildy.ai",name:"Buildy.ai"}
+    {host:"buildy.ai",name:"Buildy.ai"},
+    {host:"get.descript.com",name:"Descript"},
+    {host:"descript.com",name:"Descript"}
   ];
   document.addEventListener("click",function(event){
     const link=event.target.closest("a[href]");
