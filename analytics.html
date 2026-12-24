@@ -12,7 +12,7 @@ main{max-width:1040px;margin:30px auto}.panel{background:var(--panel);border:1px
 h1{font-size:clamp(28px,5vw,40px);margin:0 0 10px}p{color:var(--muted);line-height:1.6}
 input,button{font:inherit;border-radius:9px;padding:12px 14px}input{width:100%;border:1px solid var(--line);background:#fffaf1;color:var(--ink);margin:7px 0 12px}
 button{border:0;background:var(--maroon);color:#fff5e6;font-weight:700;cursor:pointer}button.secondary{background:var(--olive)}.hidden{display:none!important}
-form{max-width:420px}#dashboard{display:grid;gap:20px}.error{color:#9a3030;font-weight:600}.muted{color:var(--muted);font-size:13px}
+form{max-width:420px}#dashboard{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;align-items:start}.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;position:sticky;top:20px}.sidebar-title{font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--olive);padding:8px 10px 12px}.nav-button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;color:var(--ink);border:1px solid transparent}.nav-button.active{background:#eee3d1;border-color:var(--line);color:var(--maroon)}.dashboard-content{min-width:0}.dashboard-view.hidden{display:none!important}.error{color:#9a3030;font-weight:600}.muted{color:var(--muted);font-size:13px}
 .top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:24px 0}
 .metric{padding:18px;border-radius:13px;background:#eee3d1;border:1px solid var(--line)}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:30px}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#eee3d1;color:var(--olive)}td{overflow-wrap:anywhere}
@@ -110,6 +110,12 @@ function startLiveDashboard(){
 }
 form.addEventListener("submit",async e=>{e.preventDefault();error.textContent="";try{await signInWithEmailAndPassword(auth,form.email.value.trim(),form.password.value);}catch(err){error.textContent="Login failed: "+err.message;}});
 document.getElementById("refresh").addEventListener("click",()=>startLiveDashboard());
+document.querySelectorAll(".nav-button").forEach(button=>button.addEventListener("click",()=>{
+ const view=button.dataset.view;
+ document.querySelectorAll(".nav-button").forEach(item=>item.classList.toggle("active",item===button));
+ document.querySelectorAll(".dashboard-view").forEach(panel=>panel.classList.toggle("hidden",panel.id!==({overview:"overviewSection",reports:"reportsSection",events:"eventsSection"}[view])));
+ if(view==="reports")loadReport();
+}));
 reportPreset.addEventListener("change",()=>{document.getElementById("customDates").classList.toggle("hidden",reportPreset.value!=="custom");if(reportPreset.value!=="custom")loadReport();});
 document.getElementById("runReport").addEventListener("click",loadReport);
 document.getElementById("logout").addEventListener("click",async()=>{if(stopEventsListener){stopEventsListener();stopEventsListener=null;}await signOut(auth);});
@@ -128,16 +134,19 @@ onAuthStateChanged(auth,user=>{
 <p class="muted">This dashboard does not store your password. Firebase Authentication handles sign-in.</p>
 </section>
 <section id="dashboard" class="hidden">
-<section class="panel"><div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
+<aside class="sidebar" aria-label="Dashboard navigation"><div class="sidebar-title">WORKSPACE</div><button type="button" class="nav-button active" data-view="overview">Overview</button><button type="button" class="nav-button" data-view="reports">Reports</button><button type="button" class="nav-button" data-view="events">All Events</button></aside>
+<div class="dashboard-content">
+<section class="panel dashboard-view" id="overviewSection"><div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
 <div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div><div class="metric"><span>All recorded events</span><strong id="events">—</strong></div></div>
 </section>
-<section class="panel" id="reportsSection">
+<section class="panel dashboard-view hidden" id="reportsSection">
 <div class="eyebrow">REPORTING & INSIGHTS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
 <div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button></div>
 <p class="muted">Period: <strong id="reportRange">—</strong> · <span id="reportStatus" class="status">Waiting for report…</span></p>
 <div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
 <h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
 </section>
-<section class="panel" id="eventsSection"><h2>All events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
+<section class="panel dashboard-view hidden" id="eventsSection"><h2>All events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
+</div>
 </section>
 </main></body></html>
