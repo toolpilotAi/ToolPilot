@@ -96,8 +96,7 @@ async function updateLifetimeCounts(){
 function renderEvents(snap){
   const events=snap.docs.map(d=>({id:d.id,...d.data()}));
   document.getElementById("events").textContent=events.length.toLocaleString();
-  const partners={};events.filter(e=>e.eventType==="affiliate_click").forEach(e=>partners[e.partner]=(partners[e.partner]||0)+1);
-  document.getElementById("partners").innerHTML=Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([n,c])=>"<li>"+n.replace(/[&<>"]/g,"") +" — "+c+"</li>").join("")||"<li>No clicks recorded yet.</li>";
+  document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
   status.textContent="Live updates on · showing all recorded events; lifetime totals count all recorded events.";
   updateLifetimeCounts();
 }
@@ -136,7 +135,6 @@ onAuthStateChanged(auth,user=>{
 <p class="muted">Period: <strong id="reportRange">—</strong> · <span id="reportStatus" class="status">Waiting for report…</span></p>
 <div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
 <h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
-<h2>Affiliate clicks by partner · all recorded events</h2><ul id="partners"><li>Loading…</li></ul>
-
+<h2>All events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div>
 </section>
 </main></body></html>
