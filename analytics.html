@@ -38,6 +38,7 @@ let stopEventsListener=null;
 let countRequest=0;
 let reportRequest=0;
 let currentReportRows=[];
+let allEventRows=[];
 const reportPreset=document.getElementById("reportPreset");
 function localDay(date){const d=new Date(date);d.setHours(0,0,0,0);return d;}
 function reportBounds(){
@@ -96,12 +97,35 @@ async function updateLifetimeCounts(){
   status.textContent="Lifetime totals unavailable: "+e.message;
  }
 }
+function eventBounds(){
+ const preset=document.getElementById("eventPreset").value,now=new Date(),today=localDay(now);
+ let start=new Date(today),end=new Date(today);end.setDate(end.getDate()+1);
+ if(preset==="lifetime")return {lifetime:true};
+ if(preset==="yesterday"){start.setDate(start.getDate()-1);end=new Date(today);}
+ else if(preset==="7")start.setDate(start.getDate()-6);
+ else if(preset==="30")start.setDate(start.getDate()-29);
+ else if(preset==="thisMonth")start=new Date(today.getFullYear(),today.getMonth(),1);
+ else if(preset==="lastMonth"){start=new Date(today.getFullYear(),today.getMonth()-1,1);end=new Date(today.getFullYear(),today.getMonth(),1);}
+ else if(preset==="custom"){
+  const from=document.getElementById("eventFrom").value,to=document.getElementById("eventTo").value;
+  if(!from||!to)throw new Error("Select both start and end dates.");
+  start=localDay(new Date(from+"T00:00:00"));end=localDay(new Date(to+"T00:00:00"));end.setDate(end.getDate()+1);
+  if(start>=end)throw new Error("Start date must be on or before end date.");
+ }
+ return {start,end};
+}
+function renderEventRows(){
+ const bounds=eventBounds();
+ const events=bounds.lifetime?allEventRows:allEventRows.filter(e=>e.createdAt?.toDate&&e.createdAt.toDate()>=bounds.start&&e.createdAt.toDate()<bounds.end);
+ document.getElementById("events").textContent=events.length.toLocaleString();
+ document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
+ document.getElementById("eventRange").textContent=bounds.lifetime?"Lifetime · all recorded dates":bounds.start.toLocaleDateString()+" – "+new Date(bounds.end.getTime()-86400000).toLocaleDateString();
+}
 function renderEvents(snap){
-  const events=snap.docs.map(d=>({id:d.id,...d.data()}));
-  document.getElementById("events").textContent=events.length.toLocaleString();
-  document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
-  status.textContent="Live updates on · showing all recorded events; lifetime totals count all recorded events.";
-  updateLifetimeCounts();
+ allEventRows=snap.docs.map(d=>({id:d.id,...d.data()}));
+ try{renderEventRows();}catch(e){document.getElementById("eventRange").textContent=e.message;document.getElementById("eventRows").innerHTML="";}
+ status.textContent="Live updates on · showing all recorded events; lifetime totals count all recorded events.";
+ updateLifetimeCounts();
 }
 function startLiveDashboard(){
  if(stopEventsListener) stopEventsListener();
@@ -121,6 +145,9 @@ document.querySelectorAll(".nav-button").forEach(button=>button.addEventListener
 }));
 reportPreset.addEventListener("change",()=>{document.getElementById("customDates").classList.toggle("hidden",reportPreset.value!=="custom");if(reportPreset.value!=="custom")loadReport();});
 document.getElementById("runReport").addEventListener("click",loadReport);
+const eventPreset=document.getElementById("eventPreset");
+eventPreset.addEventListener("change",()=>{document.getElementById("eventCustomDates").classList.toggle("hidden",eventPreset.value!=="custom");try{renderEventRows();}catch(e){document.getElementById("eventRange").textContent=e.message;}});
+document.getElementById("applyEventFilter").addEventListener("click",()=>{try{renderEventRows();}catch(e){document.getElementById("eventRange").textContent=e.message;}});
 document.getElementById("exportReport").addEventListener("click",()=>{
  const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
  const csv=[["Time","Event","Partner","Page","Destination"],...currentReportRows.map(e=>[
@@ -159,7 +186,7 @@ onAuthStateChanged(auth,user=>{
 <div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
 <h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
 </section>
-<section class="panel dashboard-view hidden" id="eventsSection"><h2>All events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
+<section class="panel dashboard-view hidden" id="eventsSection"><h2>All events</h2><p>Filter recorded events by date. New events continue appearing live within the selected period.</p><div class="report-controls"><select id="eventPreset" aria-label="Filter events by date"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="eventCustomDates" class="report-controls hidden"><input id="eventFrom" type="date" aria-label="Events start date"><input id="eventTo" type="date" aria-label="Events end date"></span><button id="applyEventFilter" class="secondary" type="button">Apply filter</button></div><p class="muted">Showing <strong id="events">—</strong> events · <span id="eventRange">Last 7 days</span></p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
 </div>
 </section>
 </main></body></html>
