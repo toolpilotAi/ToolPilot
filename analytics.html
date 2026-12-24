@@ -7,7 +7,34 @@
 <style>
 :root{--bg:#eee5d4;--panel:#f7f0e3;--ink:#30251f;--muted:#75685a;--maroon:#713d49;--olive:#596344;--line:#d8c9ae}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;min-height:100vh;padding:24px}
-main{max-width:1040px;margin:30px auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 35px #4531220d}
+main{width:100%;max-width:none;margin:12px auto;padding:0 10px}
+#dashboard{grid-template-columns:230px minmax(0,1fr);gap:22px;min-height:calc(100vh - 112px)}
+.sidebar{min-height:calc(100vh - 112px);padding:18px 14px;background:linear-gradient(180deg,#f7f0e3 0%,#eee5d4 100%)}
+.sidebar-title{padding:10px 12px 16px}
+.nav-button{padding:13px 14px;border-radius:10px;font-weight:650;transition:background .18s ease,border-color .18s ease}
+.nav-button:hover{background:#eee3d1}
+.dashboard-content{width:100%;min-width:0}
+#overviewSection{min-height:calc(100vh - 112px);padding:clamp(24px,3vw,42px);background:linear-gradient(145deg,#f9f3e8 0%,#f3eadb 100%)}
+.overview-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.overview-heading h1{font-size:clamp(30px,3.2vw,44px);letter-spacing:-1.2px;margin:4px 0 8px}
+.overview-kicker{font-size:11px;font-weight:850;letter-spacing:1.7px;color:var(--olive)}
+.overview-subtitle{margin:0;max-width:680px}
+.overview-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.overview-status{display:inline-flex;align-items:center;gap:8px;border:1px solid #c9cfb9;background:#edf0e5;color:#465238;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:750}
+.overview-status:before{content:"";width:8px;height:8px;border-radius:50%;background:#71834f;box-shadow:0 0 0 3px #71834f22}
+.overview-section-label{margin:28px 0 12px;font-size:12px;letter-spacing:1.3px;font-weight:850;color:var(--olive);text-transform:uppercase}
+.overview-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.overview-cards .metric{min-height:150px;padding:22px;background:#fbf6ec;border:1px solid #d9cbb5;border-radius:16px;box-shadow:0 8px 22px #46311d0a;display:flex;flex-direction:column;justify-content:space-between}
+.overview-cards .metric span{font-size:12px;font-weight:700;line-height:1.45}
+.overview-cards .metric strong{font-size:clamp(28px,3vw,38px);letter-spacing:-1px;line-height:1.15;margin-top:22px}
+.overview-lower{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:16px;margin-top:20px}
+.overview-info{border:1px solid var(--line);background:#eee5d4;border-radius:16px;padding:20px 22px}
+.overview-info h3{margin:0 0 8px;font-size:16px}
+.overview-info p{margin:0;font-size:13px}
+.overview-info .info-label{font-size:10px;font-weight:850;letter-spacing:1.4px;color:var(--olive);margin-bottom:9px}
+.overview-info strong{color:var(--maroon)}
+@media(max-width:1000px){.overview-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){body{padding:12px}main{margin:12px auto;padding:0}#dashboard{grid-template-columns:1fr;gap:12px;min-height:0}.sidebar{position:static;min-height:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sidebar-title{width:100%;padding:6px 8px}.nav-button{width:auto;flex:1;text-align:center;margin:0;padding:10px 8px}.dashboard-content .panel{padding:18px}#overviewSection{min-height:0;padding:20px}.overview-heading{padding-bottom:18px}.overview-actions{width:100%}.overview-actions button{flex:1}.overview-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.overview-cards .metric{min-height:125px;padding:15px}.overview-cards .metric strong{font-size:27px;margin-top:16px}.overview-lower{grid-template-columns:1fr;gap:10px}.overview-info{padding:17px}.metric strong{font-size:25px}.report-controls select,.report-controls button{flex:1}.report-controls input{min-width:0;max-width:48%}}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 35px #4531220d}
 .brand{font-weight:800;color:var(--maroon)}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--olive);margin:24px 0 8px}
 h1{font-size:clamp(28px,5vw,40px);margin:0 0 10px}p{color:var(--muted);line-height:1.6}
 input,button{font:inherit;border-radius:9px;padding:12px 14px}input{width:100%;border:1px solid var(--line);background:#fffaf1;color:var(--ink);margin:7px 0 12px}
@@ -177,8 +204,22 @@ onAuthStateChanged(auth,user=>{
 <section id="dashboard" class="hidden">
 <aside class="sidebar" aria-label="Dashboard navigation"><div class="sidebar-title">WORKSPACE</div><button type="button" class="nav-button active" data-view="overview">Overview</button><button type="button" class="nav-button" data-view="reports">Reports</button><button type="button" class="nav-button" data-view="events">All Events</button></aside>
 <div class="dashboard-content">
-<section class="panel dashboard-view" id="overviewSection"><div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
-<div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div><div class="metric"><span>All recorded events</span><strong id="events">—</strong></div></div>
+<section class="panel dashboard-view" id="overviewSection">
+<div class="overview-heading">
+ <div><div class="overview-kicker">TOOLPILOT · ANALYTICS OVERVIEW</div><h1>Website performance</h1><p class="overview-subtitle">A live snapshot of your website traffic, affiliate engagement and recorded activity.</p></div>
+ <div class="overview-actions"><span class="overview-status">Live monitoring</span><button id="refresh" class="secondary" type="button">Refresh data</button><button id="logout" type="button">Sign out</button></div>
+</div>
+<div class="overview-section-label">Lifetime performance</div>
+<div class="overview-cards">
+ <div class="metric"><span>Total page views</span><strong id="totalViews">Loading…</strong></div>
+ <div class="metric"><span>Total affiliate clicks</span><strong id="totalClicks">Loading…</strong></div>
+ <div class="metric"><span>Total events</span><strong id="totalEvents">Loading…</strong></div>
+ <div class="metric"><span>Events currently loaded</span><strong id="events">—</strong></div>
+</div>
+<div class="overview-lower">
+ <div class="overview-info"><div class="info-label">LIVE CONNECTION</div><h3>Tracking status</h3><p id="status" class="status">Connecting to live event stream…</p></div>
+ <div class="overview-info"><div class="info-label">DATA SOURCE</div><h3>Firebase event tracking</h3><p>Website activity is collected in Firestore. Lifetime totals are calculated from recorded events.</p></div>
+</div>
 </section>
 <section class="panel dashboard-view hidden" id="reportsSection">
 <div class="eyebrow">REPORTING & INSIGHTS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
