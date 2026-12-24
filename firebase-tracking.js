@@ -1,6 +1,7 @@
 /* ToolPilot Firebase event collection. Public writes are constrained by firestore.rules. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBQv39BWTyfxVT8f3yeOawL0yCMU5pME8U",
@@ -9,7 +10,13 @@ const firebaseConfig = {
   appId: "1:867221446863:web:fd6665904e590e54f0d7ba",
   measurementId: "G-84JK55DLH1"
 };
-const app=initializeApp(firebaseConfig),db=getFirestore(app);
+const app=initializeApp(firebaseConfig);
+// App Check protects public analytics writes with reCAPTCHA Enterprise attestation.
+initializeAppCheck(app,{
+  provider:new ReCaptchaEnterpriseProvider("6Lfr2U8uAAAAAFbQZeXYA3RcB37kq9D8XxkaVnD-"),
+  isTokenAutoRefreshEnabled:true
+});
+const db=getFirestore(app);
 const events=collection(db,"events");
 const safePath=location.pathname.slice(0,300);
 function record(data){
