@@ -36,7 +36,6 @@ const fmt=v=>v?.toDate?v.toDate().toLocaleString(): "—";
 let stopEventsListener=null;
 function renderEvents(snap){
   const events=snap.docs.map(d=>({id:d.id,...d.data()}));
-  const events=snap.docs.map(d=>({id:d.id,...d.data()}));
   const views=events.filter(e=>e.eventType==="page_view").length;
   const clicks=events.filter(e=>e.eventType==="affiliate_click").length;
   document.getElementById("views").textContent=views;
