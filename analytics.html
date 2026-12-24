@@ -21,7 +21,7 @@ a{color:var(--maroon)}.status{font-size:13px;color:var(--olive)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, query, orderBy, limit, getCountFromServer, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBQv39BWTyfxVT8f3yeOawL0yCMU5pME8U",
@@ -33,7 +33,7 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const login=document.getElementById("loginPanel"),dashboard=document.getElementById("dashboard"),form=document.getElementById("loginForm"),error=document.getElementById("error"),status=document.getElementById("status");
 const fmt=v=>v?.toDate?v.toDate().toLocaleString(): "—";
-let stopEventsListener=null;
+let stopEventsListener=null;\nlet countRequest=0;\nasync function updateLifetimeCounts(){\n const request=++countRequest;\n try{\n  const base=collection(db,"events");\n  const [viewsSnap,clicksSnap,allSnap]=await Promise.all([\n   getCountFromServer(query(base,where("eventType","==","page_view"))),\n   getCountFromServer(query(base,where("eventType","==","affiliate_click"))),\n   getCountFromServer(base)\n  ]);\n  if(request!==countRequest)return;\n  document.getElementById("totalViews").textContent=viewsSnap.data().count.toLocaleString();\n  document.getElementById("totalClicks").textContent=clicksSnap.data().count.toLocaleString();\n  document.getElementById("totalEvents").textContent=allSnap.data().count.toLocaleString();\n }catch(e){\n  status.textContent="Lifetime totals unavailable: "+e.message;\n }\n}
 function renderEvents(snap){
   const events=snap.docs.map(d=>({id:d.id,...d.data()}));
   const views=events.filter(e=>e.eventType==="page_view").length;
@@ -44,7 +44,7 @@ function renderEvents(snap){
   const partners={};events.filter(e=>e.eventType==="affiliate_click").forEach(e=>partners[e.partner]=(partners[e.partner]||0)+1);
   document.getElementById("partners").innerHTML=Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([n,c])=>"<li>"+n.replace(/[&<>"]/g,"") +" — "+c+"</li>").join("")||"<li>No clicks recorded yet.</li>";
   document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
-  status.textContent="Live updates on · showing latest "+events.length+" events (maximum 500).";
+  status.textContent="Live updates on · recent activity shows up to 500 events; lifetime totals count all recorded events.";\n  updateLifetimeCounts();
 }
 function startLiveDashboard(){
  if(stopEventsListener) stopEventsListener();
@@ -73,8 +73,8 @@ onAuthStateChanged(auth,user=>{
 </section>
 <section id="dashboard" class="panel hidden">
 <div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
-<div class="cards"><div class="metric"><span>Page views · latest 500 events</span><strong id="views">—</strong></div><div class="metric"><span>Affiliate clicks · latest 500 events</span><strong id="clicks">—</strong></div><div class="metric"><span>Events loaded</span><strong id="events">—</strong></div></div>
-<h2>Affiliate clicks by partner</h2><ul id="partners"><li>Loading…</li></ul>
+<div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div><div class="metric"><span>Recent events shown (max 500)</span><strong id="events">—</strong></div></div>
+<h2>Affiliate clicks by partner (latest 500 events)</h2><ul id="partners"><li>Loading…</li></ul>
 <h2>Recent events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div>
 </section>
 </main></body></html>
