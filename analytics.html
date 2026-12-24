@@ -33,7 +33,25 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const login=document.getElementById("loginPanel"),dashboard=document.getElementById("dashboard"),form=document.getElementById("loginForm"),error=document.getElementById("error"),status=document.getElementById("status");
 const fmt=v=>v?.toDate?v.toDate().toLocaleString(): "—";
-let stopEventsListener=null;\nlet countRequest=0;\nasync function updateLifetimeCounts(){\n const request=++countRequest;\n try{\n  const base=collection(db,"events");\n  const [viewsSnap,clicksSnap,allSnap]=await Promise.all([\n   getCountFromServer(query(base,where("eventType","==","page_view"))),\n   getCountFromServer(query(base,where("eventType","==","affiliate_click"))),\n   getCountFromServer(base)\n  ]);\n  if(request!==countRequest)return;\n  document.getElementById("totalViews").textContent=viewsSnap.data().count.toLocaleString();\n  document.getElementById("totalClicks").textContent=clicksSnap.data().count.toLocaleString();\n  document.getElementById("totalEvents").textContent=allSnap.data().count.toLocaleString();\n }catch(e){\n  status.textContent="Lifetime totals unavailable: "+e.message;\n }\n}
+let stopEventsListener=null;
+let countRequest=0;
+async function updateLifetimeCounts(){
+ const request=++countRequest;
+ try{
+  const base=collection(db,"events");
+  const [viewsSnap,clicksSnap,allSnap]=await Promise.all([
+   getCountFromServer(query(base,where("eventType","==","page_view"))),
+   getCountFromServer(query(base,where("eventType","==","affiliate_click"))),
+   getCountFromServer(base)
+  ]);
+  if(request!==countRequest)return;
+  document.getElementById("totalViews").textContent=viewsSnap.data().count.toLocaleString();
+  document.getElementById("totalClicks").textContent=clicksSnap.data().count.toLocaleString();
+  document.getElementById("totalEvents").textContent=allSnap.data().count.toLocaleString();
+ }catch(e){
+  status.textContent="Lifetime totals unavailable: "+e.message;
+ }
+}
 function renderEvents(snap){
   const events=snap.docs.map(d=>({id:d.id,...d.data()}));
   const views=events.filter(e=>e.eventType==="page_view").length;
@@ -44,7 +62,8 @@ function renderEvents(snap){
   const partners={};events.filter(e=>e.eventType==="affiliate_click").forEach(e=>partners[e.partner]=(partners[e.partner]||0)+1);
   document.getElementById("partners").innerHTML=Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([n,c])=>"<li>"+n.replace(/[&<>"]/g,"") +" — "+c+"</li>").join("")||"<li>No clicks recorded yet.</li>";
   document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
-  status.textContent="Live updates on · recent activity shows up to 500 events; lifetime totals count all recorded events.";\n  updateLifetimeCounts();
+  status.textContent="Live updates on · recent activity shows up to 500 events; lifetime totals count all recorded events.";
+  updateLifetimeCounts();
 }
 function startLiveDashboard(){
  if(stopEventsListener) stopEventsListener();
