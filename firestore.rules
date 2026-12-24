@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "galD3p6IKkg5nvxYfg2gQ1Hvd2j2";
+    }
+
+    match /events/{eventId} {
+      // Public website can create only small, validated analytics events.
+      allow create: if request.resource.data.keys().hasAll(['eventType', 'pagePath', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['eventType', 'pagePath', 'createdAt', 'partner', 'destination', 'linkText'])
+        && request.resource.data.eventType in ['page_view', 'affiliate_click']
+        && request.resource.data.pagePath is string
+        && request.resource.data.pagePath.size() <= 300
+        && request.resource.data.createdAt == request.time
+        && (
+          (request.resource.data.eventType == 'page_view'
+            && !('partner' in request.resource.data)
+            && !('destination' in request.resource.data)
+            && !('linkText' in request.resource.data))
+          ||
+          (request.resource.data.eventType == 'affiliate_click'
+            && request.resource.data.partner is string
+            && request.resource.data.partner.size() <= 50
+            && request.resource.data.destination is string
+            && request.resource.data.destination.size() <= 253
+            && request.resource.data.linkText is string
+            && request.resource.data.linkText.size() <= 120)
+        );
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
