@@ -52,7 +52,7 @@ ctx.font='700 15px system-ui';ctx.fillStyle='#8ca6c8';ctx.textAlign='center';ctx
 }
 function update(dt){
 if(!connected||!started)return;
-const speed=860*dt;
+const speed=2000*dt;
 if(role==='host'){
 if(keys.KeyW)state.p1=Math.max(65,state.p1-speed);
 if(keys.KeyS)state.p1=Math.min(H-65,state.p1+speed);
