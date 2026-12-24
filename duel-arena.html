@@ -192,7 +192,7 @@ function drawFallbackArena(){
  const x=fallbackCtx;x.setTransform(fallbackCanvas.width/1600,0,0,fallbackCanvas.height/800,0,0);x.clearRect(0,0,1600,800);
  const g=x.createLinearGradient(0,0,0,800);g.addColorStop(0,'#1a3552');g.addColorStop(.58,'#25364b');g.addColorStop(1,'#080e19');x.fillStyle=g;x.fillRect(0,0,1600,800);
  x.fillStyle='#111b2b';x.fillRect(0,650,1600,150);x.fillStyle='#3edcf4';x.fillRect(0,650,1600,4);
- for(let i=0;i<2;i++)if(match?.fighters[i])drawFighter(0,match.fighters[i],i);
+ for(let i=0;i<2;i++)if(match?.fighters[i])drawFighter(x,match.fighters[i],i);
 }
 function drawArena(){if(!renderer3d||!scene3d)return;match?.fighters.forEach((p,i)=>{if(models3d[i])update3DFighter(models3d[i],p,i)});fx3d.forEach((f,i)=>{f.life-=.016;f.mesh.scale.setScalar(1+(1-f.life)*2);f.mesh.material.opacity=Math.max(0,f.life);if(f.life<=0){scene3d.remove(f.mesh);scene3d.remove(f.mesh);fx3d.splice(i,1)}});match?.fx.forEach(f=>{if(!f._3d){let m=mesh(new THREE.SphereGeometry(.3,16,12),new THREE.MeshBasicMaterial({color:f.col,transparent:true,opacity:.85}),scene3d,[(f.x-800)/82,Math.max(.5,(650-f.y)/95)+1,0]);f._3d=true;fx3d.push({mesh:m,life:.65})}});renderer3d.render(scene3d,camera3d)}
 function drawFighter(x,p,i){let id=(match.characterIds||sel)[i],col=C[id][2],f=p.face,bob=Math.sin(p.anim)*4,scale=1.48;x.save();x.translate(p.x,p.y);x.scale(f*scale*(id===11||id===12?1.24:id===19?.78:1),scale*(id===11||id===12?1.08:id===19?.82:1));x.shadowColor=col;x.shadowBlur=24;x.fillStyle='#0009';x.beginPath();x.ellipse(0,3,48,9,0,0,Math.PI*2);x.fill();x.shadowBlur=0;
