@@ -1,4 +1,4 @@
-name: Deploy Neon Duel to GitHub Pages 
+name: Deploy Neon Duel to GitHub Pages
 on:
   push:
     branches: [offline-game-page]
@@ -8,7 +8,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: neon-duel-pages
   cancel-in-progress: true
 jobs:
   deploy:
@@ -27,6 +27,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+          artifact_name: neon-duel-site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: neon-duel-site
