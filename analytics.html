@@ -56,8 +56,6 @@ function renderEvents(snap){
   const events=snap.docs.map(d=>({id:d.id,...d.data()}));
   const views=events.filter(e=>e.eventType==="page_view").length;
   const clicks=events.filter(e=>e.eventType==="affiliate_click").length;
-  document.getElementById("views").textContent=views;
-  document.getElementById("clicks").textContent=clicks;
   document.getElementById("events").textContent=events.length;
   const partners={};events.filter(e=>e.eventType==="affiliate_click").forEach(e=>partners[e.partner]=(partners[e.partner]||0)+1);
   document.getElementById("partners").innerHTML=Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([n,c])=>"<li>"+n.replace(/[&<>"]/g,"") +" — "+c+"</li>").join("")||"<li>No clicks recorded yet.</li>";
