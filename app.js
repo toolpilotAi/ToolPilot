@@ -34,14 +34,14 @@ const count=document.getElementById("resultCount");
 let category="All";
 // Match everyday task descriptions, including common Hinglish phrasing, to relevant tools.
 const searchIntents=[
- {match:/\\b(hosting|web hosting|server|website speed|domain name)\\b/i,tools:["Hostinger"],terms:["hosting","domain","server"]},
- {match:/\\b(wordpress|elementor|page builder|landing page)\\b/i,tools:["Elementor","Hostinger"],terms:["wordpress","landing pages","website builder"]},
- {match:/\\b(app|mobile app|application)\\b|app.{0,12}(bna|bana|create|build)/i,tools:["Buildy.ai"],terms:["app builder","no code","app"]},
- {match:/\\b(email marketing|email campaign|newsletter|mailing list|sales funnel|funnel|online course|automation)\\b/i,tools:["systeme.io"],terms:["email marketing","sales funnel","automation","online courses"]},
- {match:/\\b(instagram|social media|socials|facebook|content calendar|post schedule)\\b|followers|engagement|social.{0,12}(manage|grow|schedule)/i,tools:["Metricool","Canva"],terms:["social media","analytics","scheduling","content planning","graphics"]},
- {match:/\\b(video|reel|shorts|youtube|voiceover|text to video)\\b|video.{0,12}(bna|bana|create|edit)|(?:bna|bana|create|edit).{0,12}video/i,tools:["Fliki","CapCut","Clipchamp","Descript"],terms:["video","text to video","voiceover","video editing","captions"]},
- {match:/\\b(logo|poster|thumbnail|presentation|graphic|design|banner|social post)\\b|design.{0,12}(bna|bana|create)/i,tools:["Canva","Adobe Express","Figma"],terms:["design","graphics","presentations","prototype"]},
- {match:/\\b(website|web site|webpage|web page|site|domain)\\b|website.{0,18}(bna|bana|banan|create|build|make)|(?:bna|bana|banan|create|build|make).{0,18}website/i,tools:["Hostinger","Elementor","Buildy.ai","systeme.io"],terms:["website","website builder","domain","landing page","no code","online store"]}
+ {match:/\b(hosting|web hosting|server|website speed|domain name)\b/i,tools:["Hostinger"],terms:["hosting","domain","server"]},
+ {match:/\b(wordpress|elementor|page builder|landing page)\b/i,tools:["Elementor","Hostinger"],terms:["wordpress","landing pages","website builder"]},
+ {match:/\b(app|mobile app|application)\b|app.{0,12}(bna|bana|create|build)/i,tools:["Buildy.ai"],terms:["app builder","no code","app"]},
+ {match:/\b(email marketing|email campaign|newsletter|mailing list|sales funnel|funnel|online course|automation)\b/i,tools:["systeme.io"],terms:["email marketing","sales funnel","automation","online courses"]},
+ {match:/\b(instagram|social media|socials|facebook|content calendar|post schedule)\b|followers|engagement|social.{0,12}(manage|grow|schedule)/i,tools:["Metricool","Canva"],terms:["social media","analytics","scheduling","content planning","graphics"]},
+ {match:/\b(video|reel|shorts|youtube|voiceover|text to video)\b|video.{0,12}(bna|bana|create|edit)|(?:bna|bana|create|edit).{0,12}video/i,tools:["Fliki","CapCut","Clipchamp","Descript"],terms:["video","text to video","voiceover","video editing","captions"]},
+ {match:/\b(logo|poster|thumbnail|presentation|graphic|design|banner|social post)\b|design.{0,12}(bna|bana|create)/i,tools:["Canva","Adobe Express","Figma"],terms:["design","graphics","presentations","prototype"]},
+ {match:/\b(website|web site|webpage|web page|site|domain)\b|website.{0,18}(bna|bana|banan|create|build|make)|(?:bna|bana|banan|create|build|make).{0,18}website/i,tools:["Hostinger","Elementor","Buildy.ai","systeme.io"],terms:["website","website builder","domain","landing page","no code","online store"]}
 ];
 const stopWords=new Set(["i","me","my","mujhe","hai","h","ke","liye","a","an","the","to","ka","ki","karo","karna","chahiye","please","want","need","make","create","build"]);
 function getSearchScore(t,q){
