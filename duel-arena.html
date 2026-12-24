@@ -36,10 +36,10 @@ button{border:0;border-radius:9px;padding:11px 14px;font-weight:800;cursor:point
 const $=id=>document.getElementById(id), canvas=$('board'),ctx=canvas.getContext('2d');
 let peer=null,conn=null,role='',connected=false,started=false,keys={},last=0,raf=0;
 const W=900,H=520,win=7;
-let state={p1:260,p2:260,bx:450,by:260,vx:10,vy:6,s1:0,s2:0,serve:1};
+let state={p1:260,p2:260,bx:450,by:260,vx:15,vy:9,s1:0,s2:0,serve:1};
 function status(t){$('status').textContent=t}
 function send(type,data={}){if(conn&&conn.open)conn.send({type,...data})}
-function resetBall(dir){state.bx=W/2;state.by=H/2;state.vx=10*dir;state.vy=(Math.random()*7-3.5)||3.5}
+function resetBall(dir){state.bx=W/2;state.by=H/2;state.vx=15*dir;state.vy=(Math.random()*9-4.5)||4.5}
 function draw(){
 ctx.clearRect(0,0,W,H);
 ctx.fillStyle='#0a1425';ctx.fillRect(0,0,W,H);
@@ -52,7 +52,7 @@ ctx.font='700 15px system-ui';ctx.fillStyle='#8ca6c8';ctx.textAlign='center';ctx
 }
 function update(dt){
 if(!connected||!started)return;
-const speed=430*dt;
+const speed=860*dt;
 if(role==='host'){
 if(keys.KeyW)state.p1=Math.max(65,state.p1-speed);
 if(keys.KeyS)state.p1=Math.min(H-65,state.p1+speed);
