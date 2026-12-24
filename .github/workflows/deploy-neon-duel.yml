@@ -1,4 +1,4 @@
-name: Deploy Neon Duel to GitHub Pages
+name: Deploy Neon Duel to GitHub Pages 
 on:
   push:
     branches: [offline-game-page]
