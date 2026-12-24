@@ -30,7 +30,7 @@ const roster=[
 {name:'GOLDEN ACE',style:'SHOWMAN',color:0xb47a22,trim:0xffe08a,skin:0xe0ad83,hair:0x4a2a16}
 ];
 let selected=0,scene,camera,renderer,clock,player,cpu,keys={},held={},running=false,timeLeft=180,last=0,raf=0,arenaGroup;
-let netRole="solo",peer=null,conn=null,remoteHeld={},lastNetSend=0,latestState=null;
+let netRole="solo",peer=null,conn=null,remoteHeld={},lastNetSend=0,latestState=null,remoteFighterIndex=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function show(id){['start','select','finishScreen','online'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function buildRoster(){ $('roster').innerHTML='';roster.forEach((f,i)=>{let d=document.createElement('div');d.className='fighter'+(i===selected?' selected':'');d.innerHTML='<b>'+f.name+'</b><small>'+f.style+'</small>';d.onclick=()=>{selected=i;buildRoster()};$('roster').appendChild(d)});}
@@ -73,7 +73,7 @@ function makeFighter(data,x,z,face){
 }
 function resetMatch(){
  if(player)scene.remove(player);if(cpu)scene.remove(cpu);
- player=makeFighter(roster[selected],-2.1,.3,true);cpu=makeFighter(roster[(selected+1)%roster.length],2.1,-.5,false);cpu.rotation.y=Math.PI;
+ player=makeFighter(roster[netRole==='guest'?remoteFighterIndex:selected],-2.1,.3,true);cpu=makeFighter(roster[netRole==='guest'?selected:remoteFighterIndex],2.1,-.5,false);cpu.rotation.y=Math.PI;
  player.userData.health=100;cpu.userData.health=100;timeLeft=180;running=true;last=performance.now();$('pname').textContent=roster[selected].name;$('cname').textContent=roster[(selected+1)%roster.length].name;updateHud();$('hud').classList.remove('hidden');$('clock').classList.remove('hidden');$('hint').classList.remove('hidden');$('movePad').classList.remove('hidden');$('fightPad').classList.remove('hidden');show('game');cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function updateHud(){$('phealth').style.width=player.userData.health+'%';$('chealth').style.width=cpu.userData.health+'%';$('clock').textContent='03:00'.replace('03',String(Math.floor(timeLeft/60)).padStart(2,'0')).replace('00',String(Math.floor(timeLeft%60)).padStart(2,'0'));}
@@ -100,9 +100,9 @@ function wirePeer(){
  if(!conn)return;
  conn.on('open',()=>{$('onlineStatus').textContent='Connected. Choose your wrestler.';show('select');buildRoster();});
  conn.on('data',d=>{
-  if(netRole==='host'&&d.type==='input')remoteHeld=d.held||{};
+  if(netRole==='host'&&d.type==='input')remoteHeld=d.held||{};if(netRole==='host'&&d.type==='ready')remoteFighterIndex=Number.isInteger(d.fighter)?d.fighter:1;
   if(netRole==='guest'&&d.type==='state')latestState=d.state;
-  if(netRole==='guest'&&d.type==='begin'){if(!renderer)init3D();resetMatch();}
+  if(netRole==='guest'&&d.type==='begin'){remoteFighterIndex=Number.isInteger(d.hostFighter)?d.hostFighter:0;if(!renderer)init3D();resetMatch();}
  });
  conn.on('close',()=>{running=false;$('onlineStatus').textContent='Opponent disconnected.';show('online');});
 }
@@ -122,6 +122,6 @@ function applyNetState(s){
 function setKey(e,on){let k=e.key.toLowerCase();let map={a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'jump', ' ':'jump',j:'strike',k:'grapple',l:'finish',i:'block'};if(map[k]){held[map[k]]=on;e.preventDefault()}if(k==='shift')held.finish=on;}
 document.addEventListener('keydown',e=>setKey(e,true));document.addEventListener('keyup',e=>setKey(e,false));window.addEventListener('blur',()=>{held={}});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;let on=e=>{e.preventDefault();held[k]=true};let off=e=>{e.preventDefault();held[k]=false};b.addEventListener('pointerdown',on);window.addEventListener('pointerup',off);window.addEventListener('pointercancel',off);});
-$('play').onclick=()=>{netRole='solo';show('select');buildRoster()};$('hostOnline').onclick=()=>{netRole='host';$('roomInput').classList.add('hidden');$('connectRoom').classList.add('hidden');show('online');setupPeer(true)};$('joinOnline').onclick=()=>{netRole='guest';$('roomInput').classList.remove('hidden');$('connectRoom').classList.remove('hidden');$('hostCode').textContent='';show('online')};$('connectRoom').onclick=()=>{if(!peer)setupPeer(false)};$('onlineBack').onclick=()=>{running=false;if(conn)conn.close();if(peer)peer.destroy();peer=null;conn=null;netRole='solo';show('start')};$('how').onclick=()=>alert('A/D or arrows: move · W: jump · J: strike · K: grapple · L: finisher · I: block. Mobile: use the on-screen buttons.');$('back').onclick=()=>show('start');$('enter').onclick=()=>{try{if(!renderer)init3D();if(netRole==='host'){if(!conn||!conn.open){$('onlineStatus').textContent='Waiting for a player to connect.';show('online');return;}conn.send({type:'begin'});}if(netRole==='guest'){if(conn&&conn.open){conn.send({type:'ready'});$('onlineStatus').textContent='Ready. Waiting for host to start…';}return;}resetMatch()}catch(e){alert('Game could not start: '+e.message)}};$('again').onclick=()=>resetMatch();$('menu').onclick=()=>{running=false;show('start');$('hud').classList.add('hidden');$('clock').classList.add('hidden');$('hint').classList.add('hidden');$('movePad').classList.add('hidden');$('fightPad').classList.add('hidden')};
+$('play').onclick=()=>{netRole='solo';show('select');buildRoster()};$('hostOnline').onclick=()=>{netRole='host';$('roomInput').classList.add('hidden');$('connectRoom').classList.add('hidden');show('online');setupPeer(true)};$('joinOnline').onclick=()=>{netRole='guest';$('roomInput').classList.remove('hidden');$('connectRoom').classList.remove('hidden');$('hostCode').textContent='';show('online')};$('connectRoom').onclick=()=>{if(!peer)setupPeer(false)};$('onlineBack').onclick=()=>{running=false;if(conn)conn.close();if(peer)peer.destroy();peer=null;conn=null;netRole='solo';show('start')};$('how').onclick=()=>alert('A/D or arrows: move · W: jump · J: strike · K: grapple · L: finisher · I: block. Mobile: use the on-screen buttons.');$('back').onclick=()=>show('start');$('enter').onclick=()=>{try{if(!renderer)init3D();if(netRole==='host'){if(!conn||!conn.open){$('onlineStatus').textContent='Waiting for a player to connect.';show('online');return;}conn.send({type:'begin',hostFighter:selected});}if(netRole==='guest'){if(conn&&conn.open){conn.send({type:'ready',fighter:selected});$('onlineStatus').textContent='Ready. Waiting for host to start…';}return;}resetMatch()}catch(e){alert('Game could not start: '+e.message)}};$('again').onclick=()=>resetMatch();$('menu').onclick=()=>{running=false;show('start');$('hud').classList.add('hidden');$('clock').classList.add('hidden');$('hint').classList.add('hidden');$('movePad').classList.add('hidden');$('fightPad').classList.add('hidden')};
 })();
 </script></body></html>
