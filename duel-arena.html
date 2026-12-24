@@ -99,7 +99,7 @@ function make3DFighter(id){
  root.userData={limbs,accent,torso,id};return root;
 }
 function build3DFighters(){if(!scene3d)return;models3d.forEach(m=>scene3d.remove(m));models3d=[];for(let i=0;i<2;i++){let id=(match.characterIds||sel)[i],model=make3DFighter(id);scene3d.add(model);models3d.push(model)}}
-function update3DFighter(model,p,i){let id=(match.characterIds||sel)[i],f=model.userData.limbs,walk=Math.sin(p.anim)*.55;model.position.set((p.x-800)/82,(650-p.y)/95,i===0?.65:-.65);model.rotation.y=p.face>0?0:Math.PI;model.userData.torso.rotation.z=p.stun>0?Math.sin(p.anim*5)*.13:0;f.legs[0].rotation.x=walk;f.legs[1].rotation.x=-walk;f.arms[0].rotation.x=-walk*.65;f.arms[1].rotation.x=walk*.65;
+function update3DFighter(model,p,i){let id=(match.characterIds||sel)[i],f=model.userData.limbs,walk=Math.sin(p.anim)*.55;model.position.set((p.x-800)/82,(650-p.y)/95,i===0?.35:-.35);model.rotation.y=p.face>0?Math.PI/2:-Math.PI/2;model.userData.torso.rotation.z=p.stun>0?Math.sin(p.anim*5)*.13:0;f.legs[0].rotation.x=walk;f.legs[1].rotation.x=-walk;f.arms[0].rotation.x=-walk*.65;f.arms[1].rotation.x=walk*.65;
  if(p.attack>0){if(p.attackKind==='punch')f.arms[1].rotation.x=-1.65;else if(p.attackKind==='kick')f.legs[1].rotation.x=-1.45;else {f.arms[0].rotation.x=-1.8;f.arms[1].rotation.x=-1.8}}
  if(p.block){f.arms[0].rotation.x=-1.1;f.arms[1].rotation.x=-1.1}
  model.scale.setScalar(id===11||id===12?1.16:id===19?.72:1);
