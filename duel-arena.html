@@ -13,11 +13,12 @@
 <div id="hint" class="hidden">A/D MOVE · W JUMP · J STRIKE · K GRAPPLE · L FINISHER · I BLOCK</div>
 <div class="touch left hidden" id="movePad"><button data-key="left">◀</button><button data-key="right">▶</button><button data-key="jump">JUMP</button></div>
 <div class="touch right hidden" id="fightPad"><button class="attack" data-key="strike">HIT</button><button class="attack" data-key="grapple">GRAB</button><button class="special" data-key="finish">FINISH</button><button data-key="block">BLOCK</button></div>
-<section class="screen" id="start"><div class="panel"><div class="eyebrow">NEXT GENERATION 3D WRESTLING</div><div class="logo">RING<br>RIVALS</div><p class="sub">Step into the spotlight. Choose your wrestler, outplay your rival and claim the championship.</p><div class="actions"><button class="primary" id="play">START CAREER</button><button id="how">CONTROLS</button></div><p class="sub" style="font-size:11px;margin-top:20px">Original fan-made browser game · Solo vs CPU</p></div></section>
+<section class="screen" id="start"><div class="panel"><div class="eyebrow">NEXT GENERATION 3D WRESTLING</div><div class="logo">RING<br>RIVALS</div><p class="sub">Step into the spotlight. Choose your wrestler, outplay your rival and claim the championship.</p><div class="actions"><button class="primary" id="play">SOLO VS CPU</button><button id="hostOnline">CREATE ROOM</button><button id="joinOnline">JOIN ROOM</button><button id="how">CONTROLS</button></div><p class="sub" style="font-size:11px;margin-top:20px">Original fan-made browser game · Solo vs CPU</p></div></section>
+<section class="screen hidden" id="online"><div class="panel"><div class="eyebrow">ONLINE 1 VS 1</div><h1>ONLINE ROOM</h1><p class="sub" id="onlineStatus">Create a room or join with a room code.</p><div id="hostCode" style="font-size:30px;color:var(--gold);font-weight:1000;margin:16px"></div><input id="roomInput" placeholder="ROOM CODE" style="width:100%;padding:14px;background:#080d19;color:white;border:1px solid #63718b;border-radius:9px;text-align:center;font-size:18px"><div class="actions"><button id="onlineBack">BACK</button><button class="primary" id="connectRoom">CONNECT</button></div></div></section>
 <section class="screen hidden" id="select"><div class="panel"><div class="eyebrow">CHOOSE YOUR WRESTLER</div><h1>SELECT A FIGHTER</h1><div class="roster" id="roster"></div><div class="actions"><button id="back">BACK</button><button class="primary" id="enter">ENTER THE RING</button></div></div></section>
 <section class="screen hidden" id="finishScreen"><div class="panel"><div class="eyebrow">MATCH COMPLETE</div><div id="result">VICTORY</div><p class="sub" id="resultSub">The arena has a new champion.</p><div class="actions"><button id="again" class="primary">REMATCH</button><button id="menu">MAIN MENU</button></div></div></section>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (function(){
 'use strict';
@@ -29,8 +30,9 @@ const roster=[
 {name:'GOLDEN ACE',style:'SHOWMAN',color:0xb47a22,trim:0xffe08a,skin:0xe0ad83,hair:0x4a2a16}
 ];
 let selected=0,scene,camera,renderer,clock,player,cpu,keys={},held={},running=false,timeLeft=180,last=0,raf=0,arenaGroup;
+let netRole="solo",peer=null,conn=null,remoteHeld={},lastNetSend=0,latestState=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function show(id){['start','select','finishScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function show(id){['start','select','finishScreen','online'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function buildRoster(){ $('roster').innerHTML='';roster.forEach((f,i)=>{let d=document.createElement('div');d.className='fighter'+(i===selected?' selected':'');d.innerHTML='<b>'+f.name+'</b><small>'+f.style+'</small>';d.onclick=()=>{selected=i;buildRoster()};$('roster').appendChild(d)});}
 function init3D(){
  if(!window.THREE)throw new Error('3D engine could not load. Check internet connection and reload.');
@@ -76,18 +78,50 @@ function resetMatch(){
 }
 function updateHud(){$('phealth').style.width=player.userData.health+'%';$('chealth').style.width=cpu.userData.health+'%';$('clock').textContent='03:00'.replace('03',String(Math.floor(timeLeft/60)).padStart(2,'0')).replace('00',String(Math.floor(timeLeft%60)).padStart(2,'0'));}
 function hit(attacker,target,type){let a=attacker.userData,t=target.userData;if(a.cool>0||a.stun>0)return;let dx=target.position.x-attacker.position.x,dz=target.position.z-attacker.position.z,dist=Math.abs(dx);if(Math.abs(dz)>2.5)return;if(dist>2.8){if(attacker===player){player.position.x=clamp(player.position.x+Math.sign(dx)*Math.min(.48,dist-2.5),-4.2,4.2);a.cool=.18;}return;}if(target===player&&(held.left||held.right)&&dist>1.05)return;a.cool=attacker===cpu?1.2:(type==='finish'?1.05:type==='grapple'?.72:.38);a.attack=.34;a.attackType=type;let damage=type==='finish'?22:type==='grapple'?15:9;if(t.block)damage*=.12;t.health=clamp(t.health-damage,0,100);t.stun=type==='finish'?.5:.2;target.position.x+=attacker.position.x<target.position.x?.32:-.32;updateHud();}
-function controls(dt){
- let p=player.userData;if(p.cool>0)p.cool-=dt;if(p.stun>0)p.stun-=dt;if(p.attack>0)p.attack-=dt;
- let move=(held.right?1:0)-(held.left?1:0);if(!p.stun){player.position.x=clamp(player.position.x+move*7.2*dt,-4.2,4.2);if(held.jump&&player.position.y===0){player.userData.vy=5.8}if(held.strike)hit(player,cpu,'strike');if(held.grapple)hit(player,cpu,'grapple');if(held.finish)hit(player,cpu,'finish');}
- p.block=!!held.block;
-}
+function applyControls(f,opponent,inp,dt){let p=f.userData;if(p.cool>0)p.cool-=dt;if(p.stun>0)p.stun-=dt;if(p.attack>0)p.attack-=dt;let move=(inp.right?1:0)-(inp.left?1:0);if(!p.stun){f.position.x=clamp(f.position.x+move*7.2*dt,-4.2,4.2);if(inp.jump&&f.position.y===0)f.userData.vy=5.8;if(inp.strike)hit(f,opponent,'strike');if(inp.grapple)hit(f,opponent,'grapple');if(inp.finish)hit(f,opponent,'finish');}p.block=!!inp.block;}
+function controls(dt){applyControls(player,cpu,held,dt)}
+function remoteControls(dt){applyControls(cpu,player,remoteHeld,dt)}
 function cpuAI(dt){let c=cpu.userData;if(c.cool>0)c.cool-=dt;if(c.stun>0)c.stun-=dt;if(c.attack>0)c.attack-=dt;if(!c.stun){let d=player.position.x-cpu.position.x;if(Math.abs(d)>1.7)cpu.position.x+=Math.sign(d)*1.65*dt;else if(c.cool<=0&&Math.random()<.006)hit(cpu,player,Math.random()<.06?'finish':'strike');c.block=Math.abs(d)<1.35&&Math.random()<.16;} }
 function animateFighter(f,t){let u=f.userData;u.walk+=t*7;u.limbs.forEach(o=>{if(o.arm){o.arm.rotation.x=u.block?-1.15:(u.attack>0?(u.attackType==='finish'?-1.4:-.85):Math.sin(u.walk)*.12);o.arm.rotation.z=u.attack>0?o.side*.3:o.side*.05;}if(o.leg){o.leg.rotation.x=u.attack>0&&u.attackType==='finish'&&o.side===1?-.9:Math.sin(u.walk)*.12;}});u.body.rotation.z=u.stun>0?.18:0;f.rotation.y=f===player?Math.atan2(cpu.position.x-player.position.x,Math.abs(cpu.position.z-player.position.z)+.2):Math.atan2(player.position.x-cpu.position.x,Math.abs(player.position.z-cpu.position.z)+.2);}
-function loop(now){if(!running)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;timeLeft=Math.max(0,timeLeft-dt);controls(dt);cpuAI(dt);animateFighter(player,dt);animateFighter(cpu,dt);player.position.y=Math.max(0,player.position.y+(player.userData.vy||0)*dt);if(player.position.y>0){player.userData.vy-=13*dt}else{player.position.y=0;player.userData.vy=0}camera.position.x+=(player.position.x+cpu.position.x)*.12-camera.position.x;camera.lookAt((player.position.x+cpu.position.x)*.15,1.45,0);updateHud();renderer.render(scene,camera);if(player.userData.health<=0||cpu.userData.health<=0||timeLeft<=0){endMatch();return}raf=requestAnimationFrame(loop);}
-function endMatch(){running=false;cancelAnimationFrame(raf);let win=cpu.userData.health<=0||(player.userData.health>cpu.userData.health&&player.userData.health>0);$('result').textContent=win?'CHAMPION!':'MATCH LOST';$('resultSub').textContent=win?'You own the ring. The crowd has a new champion.':'Your rival takes the win. Run it back.';$('hud').classList.add('hidden');$('clock').classList.add('hidden');$('hint').classList.add('hidden');$('movePad').classList.add('hidden');$('fightPad').classList.add('hidden');show('finishScreen');}
+function loop(now){if(!running)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;if(netRole!=='guest')timeLeft=Math.max(0,timeLeft-dt);if(netRole==='guest'){sendNetInput(now);if(latestState)applyNetState(latestState)}else{controls(dt);if(netRole==='host')remoteControls(dt);else cpuAI(dt)}animateFighter(player,dt);animateFighter(cpu,dt);player.position.y=Math.max(0,player.position.y+(player.userData.vy||0)*dt);if(player.position.y>0){player.userData.vy-=13*dt}else{player.position.y=0;player.userData.vy=0}camera.position.x+=(player.position.x+cpu.position.x)*.12-camera.position.x;camera.lookAt((player.position.x+cpu.position.x)*.15,1.45,0);updateHud();renderer.render(scene,camera);if(netRole==='host')broadcastState();if(netRole!=='guest'&&(player.userData.health<=0||cpu.userData.health<=0||timeLeft<=0)){endMatch();return}if(netRole==='guest'&&latestState&&(latestState.p.health<=0||latestState.c.health<=0||latestState.time<=0)){endMatch();return}raf=requestAnimationFrame(loop);}
+function endMatch(){running=false;cancelAnimationFrame(raf);let local=netRole==='guest'?cpu:player,other=netRole==='guest'?player:cpu;let win=local.userData.health>other.userData.health;$('result').textContent=win?'CHAMPION!':'MATCH LOST';$('resultSub').textContent=win?'You own the ring. The crowd has a new champion.':'Your rival takes the win. Run it back.';$('hud').classList.add('hidden');$('clock').classList.add('hidden');$('hint').classList.add('hidden');$('movePad').classList.add('hidden');$('fightPad').classList.add('hidden');show('finishScreen');}
+
+function setupPeer(host){
+ if(!window.Peer){$('onlineStatus').textContent='Peer connection library unavailable. Reload and try again.';return;}
+ peer=new Peer();
+ peer.on('error',e=>{$('onlineStatus').textContent='Connection error: '+e.type;});
+ peer.on('open',id=>{
+  if(host){$('hostCode').textContent=id;$('onlineStatus').textContent='Share this room code. Waiting for opponent…';}
+  else{conn=peer.connect($('roomInput').value.trim(),{reliable:true});wirePeer();}
+ });
+ if(host)peer.on('connection',c=>{conn=c;wirePeer()});
+}
+function wirePeer(){
+ if(!conn)return;
+ conn.on('open',()=>{$('onlineStatus').textContent='Connected. Choose your wrestler.';show('select');buildRoster();});
+ conn.on('data',d=>{
+  if(netRole==='host'&&d.type==='input')remoteHeld=d.held||{};
+  if(netRole==='guest'&&d.type==='state')latestState=d.state;
+  if(netRole==='guest'&&d.type==='begin'){if(!renderer)init3D();resetMatch();}
+ });
+ conn.on('close',()=>{running=false;$('onlineStatus').textContent='Opponent disconnected.';show('online');});
+}
+function broadcastState(){
+ if(!conn||!conn.open)return;
+ const p=player.userData,c=cpu.userData;
+ conn.send({type:'state',state:{p:{x:player.position.x,y:player.position.y,health:p.health,block:p.block,attack:p.attack,attackType:p.attackType,stun:p.stun},c:{x:cpu.position.x,y:cpu.position.y,health:c.health,block:c.block,attack:c.attack,attackType:c.attackType,stun:c.stun},time:timeLeft}});
+}
+function sendNetInput(now){if(conn&&conn.open&&now-lastNetSend>45){conn.send({type:'input',held});lastNetSend=now;}}
+function applyNetState(s){
+ if(!s||!player||!cpu)return;
+ player.position.x=s.p.x;player.position.y=s.p.y;cpu.position.x=s.c.x;cpu.position.y=s.c.y;
+ for(const [f,v] of [[player,s.p],[cpu,s.c]]){f.userData.health=v.health;f.userData.block=v.block;f.userData.attack=v.attack;f.userData.attackType=v.attackType;f.userData.stun=v.stun;}
+ timeLeft=s.time;updateHud();
+}
+
 function setKey(e,on){let k=e.key.toLowerCase();let map={a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'jump', ' ':'jump',j:'strike',k:'grapple',l:'finish',i:'block'};if(map[k]){held[map[k]]=on;e.preventDefault()}if(k==='shift')held.finish=on;}
 document.addEventListener('keydown',e=>setKey(e,true));document.addEventListener('keyup',e=>setKey(e,false));window.addEventListener('blur',()=>{held={}});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;let on=e=>{e.preventDefault();held[k]=true};let off=e=>{e.preventDefault();held[k]=false};b.addEventListener('pointerdown',on);window.addEventListener('pointerup',off);window.addEventListener('pointercancel',off);});
-$('play').onclick=()=>{show('select');buildRoster()};$('how').onclick=()=>alert('A/D or arrows: move · W: jump · J: strike · K: grapple · L: finisher · I: block. Mobile: use the on-screen buttons.');$('back').onclick=()=>show('start');$('enter').onclick=()=>{try{if(!renderer)init3D();resetMatch()}catch(e){alert('Game could not start: '+e.message)}};$('again').onclick=()=>resetMatch();$('menu').onclick=()=>{running=false;show('start');$('hud').classList.add('hidden');$('clock').classList.add('hidden');$('hint').classList.add('hidden');$('movePad').classList.add('hidden');$('fightPad').classList.add('hidden')};
+$('play').onclick=()=>{netRole='solo';show('select');buildRoster()};$('hostOnline').onclick=()=>{netRole='host';$('roomInput').classList.add('hidden');$('connectRoom').classList.add('hidden');show('online');setupPeer(true)};$('joinOnline').onclick=()=>{netRole='guest';$('roomInput').classList.remove('hidden');$('connectRoom').classList.remove('hidden');$('hostCode').textContent='';show('online')};$('connectRoom').onclick=()=>{if(!peer)setupPeer(false)};$('onlineBack').onclick=()=>{running=false;if(conn)conn.close();if(peer)peer.destroy();peer=null;conn=null;netRole='solo';show('start')};$('how').onclick=()=>alert('A/D or arrows: move · W: jump · J: strike · K: grapple · L: finisher · I: block. Mobile: use the on-screen buttons.');$('back').onclick=()=>show('start');$('enter').onclick=()=>{try{if(!renderer)init3D();if(netRole==='host'){if(!conn||!conn.open){$('onlineStatus').textContent='Waiting for a player to connect.';show('online');return;}conn.send({type:'begin'});}if(netRole==='guest'){if(conn&&conn.open){conn.send({type:'ready'});$('onlineStatus').textContent='Ready. Waiting for host to start…';}return;}resetMatch()}catch(e){alert('Game could not start: '+e.message)}};$('again').onclick=()=>resetMatch();$('menu').onclick=()=>{running=false;show('start');$('hud').classList.add('hidden');$('clock').classList.add('hidden');$('hint').classList.add('hidden');$('movePad').classList.add('hidden');$('fightPad').classList.add('hidden')};
 })();
 </script></body></html>
