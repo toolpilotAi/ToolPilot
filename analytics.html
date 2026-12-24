@@ -40,7 +40,7 @@ const reportPreset=document.getElementById("reportPreset");
 function localDay(date){const d=new Date(date);d.setHours(0,0,0,0);return d;}
 function reportBounds(){
  const now=new Date(),today=localDay(now),preset=reportPreset.value;
- let start=new Date(today),end=new Date(today);end.setDate(end.getDate()+1);
+ let start=new Date(today),end=new Date(today);end.setDate(end.getDate()+1); if(preset==="lifetime")return {lifetime:true};
  if(preset==="yesterday"){start.setDate(start.getDate()-1);end=new Date(today);}
  else if(preset==="7"){start.setDate(start.getDate()-6);}
  else if(preset==="30"){start.setDate(start.getDate()-29);}
@@ -57,9 +57,9 @@ function reportBounds(){
 async function loadReport(){
  const request=++reportRequest,reportStatus=document.getElementById("reportStatus");
  try{
-  const {start,end}=reportBounds();
+  const bounds=reportBounds();
   reportStatus.textContent="Loading report…";
-  const q=query(collection(db,"events"),where("createdAt",">=",Timestamp.fromDate(start)),where("createdAt","<",Timestamp.fromDate(end)),orderBy("createdAt","desc"));
+  const eventsRef=collection(db,"events"); const q=bounds.lifetime?query(eventsRef,orderBy("createdAt","desc")):query(eventsRef,where("createdAt",">=",Timestamp.fromDate(bounds.start)),where("createdAt","<",Timestamp.fromDate(bounds.end)),orderBy("createdAt","desc"));
   const snap=await getDocs(q);
   if(request!==reportRequest)return;
   const rows=snap.docs.map(d=>d.data());
@@ -71,9 +71,9 @@ async function loadReport(){
   const partners={};
   rows.filter(e=>e.eventType==="affiliate_click").forEach(e=>{const p=e.partner||"Unknown";partners[p]=(partners[p]||0)+1;});
   document.getElementById("reportPartners").innerHTML=Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([name,count])=>"<li>"+name.replace(/[&<>"]/g,"") +" — "+count+"</li>").join("")||"<li>No affiliate clicks in this period.</li>";
-  const endInclusive=new Date(end);endInclusive.setDate(endInclusive.getDate()-1);
-  document.getElementById("reportRange").textContent=start.toLocaleDateString()+" – "+endInclusive.toLocaleDateString();
-  reportStatus.textContent="Report loaded · "+rows.length.toLocaleString()+" events in selected period.";
+  const endInclusive=bounds.lifetime?null:new Date(bounds.end); if(endInclusive)endInclusive.setDate(endInclusive.getDate()-1);
+  document.getElementById("reportRange").textContent=bounds.lifetime?"Lifetime · all recorded dates":bounds.start.toLocaleDateString()+" – "+endInclusive.toLocaleDateString();
+  reportStatus.textContent="Report loaded · "+rows.length.toLocaleString()+" events in "+(bounds.lifetime?"lifetime":"selected period")+".";
  }catch(e){reportStatus.textContent="Report error: "+e.message;}
 }
 async function updateLifetimeCounts(){
@@ -131,7 +131,7 @@ onAuthStateChanged(auth,user=>{
 <div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
 <div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div><div class="metric"><span>All recorded events</span><strong id="events">—</strong></div></div>
 <div class="eyebrow">DATE-BASED ANALYTICS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
-<div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button></div>
+<div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button></div>
 <p class="muted">Period: <strong id="reportRange">—</strong> · <span id="reportStatus" class="status">Waiting for report…</span></p>
 <div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
 <h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
