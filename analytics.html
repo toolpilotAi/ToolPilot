@@ -17,6 +17,7 @@ form{max-width:420px}#dashboard{display:grid;grid-template-columns:210px minmax(
 .metric{padding:18px;border-radius:13px;background:#eee3d1;border:1px solid var(--line)}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:30px}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#eee3d1;color:var(--olive)}td{overflow-wrap:anywhere}
 a{color:var(--maroon)}select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fffaf1;color:var(--ink)}.report-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.report-controls input{width:auto;min-width:145px;margin:0}.status{font-size:13px;color:var(--olive)}
+@media(max-width:720px){body{padding:12px}main{margin:12px auto}#dashboard{grid-template-columns:1fr;gap:12px}.sidebar{position:static;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sidebar-title{width:100%;padding:6px 8px}.nav-button{width:auto;flex:1;text-align:center;margin:0;padding:10px 8px}.dashboard-content .panel{padding:18px}.metric strong{font-size:25px}.report-controls select,.report-controls button{flex:1}.report-controls input{min-width:0;max-width:48%}}
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -36,6 +37,7 @@ const fmt=v=>v?.toDate?v.toDate().toLocaleString(): "—";
 let stopEventsListener=null;
 let countRequest=0;
 let reportRequest=0;
+let currentReportRows=[];
 const reportPreset=document.getElementById("reportPreset");
 function localDay(date){const d=new Date(date);d.setHours(0,0,0,0);return d;}
 function reportBounds(){
@@ -63,6 +65,7 @@ async function loadReport(){
   const snap=await getDocs(q);
   if(request!==reportRequest)return;
   const rows=snap.docs.map(d=>d.data());
+  currentReportRows=rows;
   const views=rows.filter(e=>e.eventType==="page_view").length;
   const clicks=rows.filter(e=>e.eventType==="affiliate_click").length;
   document.getElementById("reportViews").textContent=views.toLocaleString();
@@ -118,6 +121,16 @@ document.querySelectorAll(".nav-button").forEach(button=>button.addEventListener
 }));
 reportPreset.addEventListener("change",()=>{document.getElementById("customDates").classList.toggle("hidden",reportPreset.value!=="custom");if(reportPreset.value!=="custom")loadReport();});
 document.getElementById("runReport").addEventListener("click",loadReport);
+document.getElementById("exportReport").addEventListener("click",()=>{
+ const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const csv=[["Time","Event","Partner","Page","Destination"],...currentReportRows.map(e=>[
+  e.createdAt?.toDate?e.createdAt.toDate().toISOString():"",
+  e.eventType||"",e.partner||"",e.pagePath||"",e.destination||""
+])].map(row=>row.map(quote).join(",")).join("\\r\\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="toolpilot-report.csv";a.click();URL.revokeObjectURL(url);
+});
 document.getElementById("logout").addEventListener("click",async()=>{if(stopEventsListener){stopEventsListener();stopEventsListener=null;}await signOut(auth);});
 onAuthStateChanged(auth,user=>{
  login.classList.toggle("hidden",!!user);dashboard.classList.toggle("hidden",!user);
@@ -141,7 +154,7 @@ onAuthStateChanged(auth,user=>{
 </section>
 <section class="panel dashboard-view hidden" id="reportsSection">
 <div class="eyebrow">REPORTING & INSIGHTS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
-<div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button></div>
+<div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button><button id="exportReport" type="button">Export CSV</button></div>
 <p class="muted">Period: <strong id="reportRange">—</strong> · <span id="reportStatus" class="status">Waiting for report…</span></p>
 <div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
 <h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
