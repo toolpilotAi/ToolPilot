@@ -16,12 +16,12 @@ form{max-width:420px}.error{color:#9a3030;font-weight:600}.muted{color:var(--mut
 .top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:24px 0}
 .metric{padding:18px;border-radius:13px;background:#eee3d1;border:1px solid var(--line)}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:30px}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#eee3d1;color:var(--olive)}td{overflow-wrap:anywhere}
-a{color:var(--maroon)}.status{font-size:13px;color:var(--olive)}
+a{color:var(--maroon)}select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fffaf1;color:var(--ink)}.report-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.report-controls input{width:auto;min-width:145px;margin:0}.status{font-size:13px;color:var(--olive)}
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, onSnapshot, query, orderBy, limit, getCountFromServer, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, query, orderBy, limit, getCountFromServer, where, getDocs, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBQv39BWTyfxVT8f3yeOawL0yCMU5pME8U",
@@ -35,6 +35,47 @@ const login=document.getElementById("loginPanel"),dashboard=document.getElementB
 const fmt=v=>v?.toDate?v.toDate().toLocaleString(): "—";
 let stopEventsListener=null;
 let countRequest=0;
+let reportRequest=0;
+const reportPreset=document.getElementById("reportPreset");
+function localDay(date){const d=new Date(date);d.setHours(0,0,0,0);return d;}
+function reportBounds(){
+ const now=new Date(),today=localDay(now),preset=reportPreset.value;
+ let start=new Date(today),end=new Date(today);end.setDate(end.getDate()+1);
+ if(preset==="yesterday"){start.setDate(start.getDate()-1);end=new Date(today);}
+ else if(preset==="7"){start.setDate(start.getDate()-6);}
+ else if(preset==="30"){start.setDate(start.getDate()-29);}
+ else if(preset==="thisMonth"){start=new Date(today.getFullYear(),today.getMonth(),1);}
+ else if(preset==="lastMonth"){start=new Date(today.getFullYear(),today.getMonth()-1,1);end=new Date(today.getFullYear(),today.getMonth(),1);}
+ else if(preset==="custom"){
+  const from=document.getElementById("reportFrom").value,to=document.getElementById("reportTo").value;
+  if(!from||!to)throw new Error("Select both start and end dates.");
+  start=localDay(new Date(from+"T00:00:00"));end=localDay(new Date(to+"T00:00:00"));end.setDate(end.getDate()+1);
+  if(start>=end)throw new Error("Start date must be on or before end date.");
+ }
+ return {start,end};
+}
+async function loadReport(){
+ const request=++reportRequest,reportStatus=document.getElementById("reportStatus");
+ try{
+  const {start,end}=reportBounds();
+  reportStatus.textContent="Loading report…";
+  const q=query(collection(db,"events"),where("createdAt",">=",Timestamp.fromDate(start)),where("createdAt","<",Timestamp.fromDate(end)),orderBy("createdAt","desc"));
+  const snap=await getDocs(q);
+  if(request!==reportRequest)return;
+  const rows=snap.docs.map(d=>d.data());
+  const views=rows.filter(e=>e.eventType==="page_view").length;
+  const clicks=rows.filter(e=>e.eventType==="affiliate_click").length;
+  document.getElementById("reportViews").textContent=views.toLocaleString();
+  document.getElementById("reportClicks").textContent=clicks.toLocaleString();
+  document.getElementById("reportEvents").textContent=rows.length.toLocaleString();
+  const partners={};
+  rows.filter(e=>e.eventType==="affiliate_click").forEach(e=>{const p=e.partner||"Unknown";partners[p]=(partners[p]||0)+1;});
+  document.getElementById("reportPartners").innerHTML=Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([name,count])=>"<li>"+name.replace(/[&<>"]/g,"") +" — "+count+"</li>").join("")||"<li>No affiliate clicks in this period.</li>";
+  const endInclusive=new Date(end);endInclusive.setDate(endInclusive.getDate()-1);
+  document.getElementById("reportRange").textContent=start.toLocaleDateString()+" – "+endInclusive.toLocaleDateString();
+  reportStatus.textContent="Report loaded · "+rows.length.toLocaleString()+" events in selected period.";
+ }catch(e){reportStatus.textContent="Report error: "+e.message;}
+}
 async function updateLifetimeCounts(){
  const request=++countRequest;
  try{
@@ -73,10 +114,12 @@ function startLiveDashboard(){
 }
 form.addEventListener("submit",async e=>{e.preventDefault();error.textContent="";try{await signInWithEmailAndPassword(auth,form.email.value.trim(),form.password.value);}catch(err){error.textContent="Login failed: "+err.message;}});
 document.getElementById("refresh").addEventListener("click",()=>startLiveDashboard());
+reportPreset.addEventListener("change",()=>{document.getElementById("customDates").classList.toggle("hidden",reportPreset.value!=="custom");if(reportPreset.value!=="custom")loadReport();});
+document.getElementById("runReport").addEventListener("click",loadReport);
 document.getElementById("logout").addEventListener("click",async()=>{if(stopEventsListener){stopEventsListener();stopEventsListener=null;}await signOut(auth);});
 onAuthStateChanged(auth,user=>{
  login.classList.toggle("hidden",!!user);dashboard.classList.toggle("hidden",!user);
- if(user)startLiveDashboard();
+ if(user){startLiveDashboard();loadReport();}
  else if(stopEventsListener){stopEventsListener();stopEventsListener=null;}
 });
 </script>
@@ -91,6 +134,11 @@ onAuthStateChanged(auth,user=>{
 <section id="dashboard" class="panel hidden">
 <div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
 <div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div><div class="metric"><span>Recent events shown (max 500)</span><strong id="events">—</strong></div></div>
+<div class="eyebrow">DATE-BASED ANALYTICS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
+<div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button></div>
+<p class="muted">Period: <strong id="reportRange">—</strong> · <span id="reportStatus" class="status">Waiting for report…</span></p>
+<div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
+<h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
 <h2>Affiliate clicks by partner (latest 500 events)</h2><ul id="partners"><li>Loading…</li></ul>
 <h2>Recent events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div>
 </section>
