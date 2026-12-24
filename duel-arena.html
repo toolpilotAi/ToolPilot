@@ -35,9 +35,9 @@
 ["MOKUJIN","Wooden Mimic","#ad875d","Timber strike",0.9,1.4],
 ["GON","Tiny Dinosaur","#e77a35","Dino roar",1.1,1.0],
 ["TIGER JACKSON","Disco Capoeirista","#eaa34b","Tiger groove",1.25,1.0]
-];const $=id=>document.getElementById(id);let peer=null,conn=null,role='',connected=false,ready=false,raf=0,prev=0,sendAt=0,keys={},scene3d=null,camera3d=null,renderer3d=null,models3d=[],fx3d=[],sel=[0,1],picks=[0,1],readyState=[false,false],input={left:false,right:false,jump:false,light:false,heavy:false,special:false,block:false,dash:false},remoteInput={},match=null,seed=1;
+];const $=id=>document.getElementById(id);let peer=null,conn=null,role='',connected=false,ready=false,raf=0,prev=0,sendAt=0,keys={},scene3d=null,camera3d=null,renderer3d=null,previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null,models3d=[],fx3d=[],sel=[0,1],picks=[0,1],readyState=[false,false],input={left:false,right:false,jump:false,light:false,heavy:false,special:false,block:false,dash:false},remoteInput={},match=null,seed=1;
 const show=id=>{document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')};const status=t=>{$('status').textContent=t};const net=t=>{$('netstatus').textContent=t};
-function portrait(canvas,index){let x=canvas.getContext('2d'),ch=C[index],col=ch[2];x.clearRect(0,0,canvas.width,canvas.height);let w=canvas.width,h=canvas.height;x.save();x.translate(w/2,h*.88);x.shadowColor=col;x.shadowBlur=28;x.fillStyle=col;x.beginPath();x.ellipse(0,-95,65,90,0,0,Math.PI*2);x.fill();x.shadowBlur=0;x.fillStyle='#101827';x.beginPath();x.roundRect(-39,-174,78,100,20);x.fill();x.fillStyle='#d9ad8b';x.beginPath();x.arc(0,-194,30,0,Math.PI*2);x.fill();x.fillStyle='#202535';x.beginPath();x.arc(0,-204,31,Math.PI,Math.PI*2);x.fill();x.fillRect(-32,-203,64,12);x.fillStyle='#f5f7ff';x.fillRect(10,-196,8,4);x.fillStyle=col;x.fillRect(-76,-157,36,18);x.fillRect(40,-157,36,18);x.fillRect(-32,-82,25,72);x.fillRect(8,-82,25,72);x.restore()}
+function portrait(canvas,index){if(render3DPortrait(canvas,index))return;let x=canvas.getContext('2d'),ch=C[index],col=ch[2];x.clearRect(0,0,canvas.width,canvas.height);let w=canvas.width,h=canvas.height;x.save();x.translate(w/2,h*.88);x.shadowColor=col;x.shadowBlur=28;x.fillStyle=col;x.beginPath();x.ellipse(0,-95,65,90,0,0,Math.PI*2);x.fill();x.shadowBlur=0;x.fillStyle='#101827';x.beginPath();x.roundRect(-39,-174,78,100,20);x.fill();x.fillStyle='#d9ad8b';x.beginPath();x.arc(0,-194,30,0,Math.PI*2);x.fill();x.fillStyle='#202535';x.beginPath();x.arc(0,-204,31,Math.PI,Math.PI*2);x.fill();x.fillRect(-32,-203,64,12);x.fillStyle='#f5f7ff';x.fillRect(10,-196,8,4);x.fillStyle=col;x.fillRect(-76,-157,36,18);x.fillRect(40,-157,36,18);x.fillRect(-32,-82,25,72);x.fillRect(8,-82,25,72);x.restore()}
 function cardGrid(){let g=$('pickgrid');g.innerHTML='';C.forEach((ch,i)=>{let b=document.createElement('button');b.className='pick';b.innerHTML='<canvas width="100" height="90"></canvas><small>'+ch[0]+'</small>';b.onclick=()=>{let side=role==='host'?0:1;if(readyState[side])return;sel[side]=i;renderSelect();emit('pick',{index:i})};g.appendChild(b);portrait(b.querySelector('canvas'),i)});renderSelect()}
 function renderSelect(){let ix=role==='host'?0:1,other=1-ix;[0,1].forEach(i=>{let ch=C[sel[i]];$('name'+(i+1)).textContent=ch[0];$('desc'+(i+1)).textContent=ch[1];$('power'+(i+1)).textContent=ch[3].toUpperCase();$('speed'+(i+1)).style.width=(ch[4]/1.3*100)+'%';$('powerstat'+(i+1)).style.width=(ch[5]/1.5*100)+'%';$('p'+(i+1)+'ready').textContent=readyState[i]?'READY':'CHOOSING';portrait($('portrait'+(i+1)),sel[i])});document.querySelectorAll('.pick').forEach((b,i)=>{b.classList.toggle('selected',i===sel[0]);b.classList.toggle('p2sel',i===sel[1])});$('pickstatus').textContent=readyState.every(Boolean)?'Both ready — starting…':'Waiting for both players…'}
 function makeFighter(i,x,face){return{x,y:650,hp:100,face,vy:0,ground:true,stun:0,attack:0,attackKind:'',cool:0,specialCd:0,dash:0,block:0,anim:0,flash:0}}
@@ -139,6 +139,25 @@ function make3DFighter(id){
  if(id===6||id===13||id===14){let cape=mesh(new THREE.ConeGeometry(.48,1.05,5),accent,root,[0,1.18,-.34]);cape.rotation.x=Math.PI}
  if(id===18){for(let y=0;y<4;y++){let band=mesh(new THREE.TorusGeometry(.38-y*.025,.04,8,24),mat(0x8c6944),root,[0,1.05+y*.27,0]);band.rotation.x=Math.PI/2}}
  root.userData={limbs,accent,torso,head,id};return root;
+}
+function render3DPortrait(canvas,id){
+ if(!window.THREE||!canvas)return false;
+ try{
+  if(!previewRenderer){
+   const pc=document.createElement('canvas');pc.width=180;pc.height=160;
+   previewRenderer=new THREE.WebGLRenderer({canvas:pc,alpha:true,antialias:true,preserveDrawingBuffer:true});
+   previewRenderer.setPixelRatio(1);previewRenderer.setSize(180,160,false);previewRenderer.setClearColor(0x101827,0);
+   previewScene=new THREE.Scene();previewCamera=new THREE.PerspectiveCamera(34,180/160,.1,30);previewCamera.position.set(0,1.55,6.4);previewCamera.lookAt(0,1.38,0);
+   previewScene.add(new THREE.HemisphereLight(0xdceaff,0x263044,2.5));
+   const key=new THREE.DirectionalLight(0xffe0c2,3);key.position.set(-3,6,5);previewScene.add(key);
+   const rim=new THREE.PointLight(0x49dfff,24,12);rim.position.set(2,3,-3);previewScene.add(rim);
+  }
+  if(previewModel)previewScene.remove(previewModel);
+  previewModel=make3DFighter(id);previewModel.scale.multiplyScalar(id===11||id===12?.72:id===19?.62:.76);previewModel.position.y=-.34;previewScene.add(previewModel);
+  previewRenderer.render(previewScene,previewCamera);
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(previewRenderer.domElement,0,0,canvas.width,canvas.height);
+  return true;
+ }catch(e){return false}
 }
 function build3DFighters(){if(!scene3d)return;models3d.forEach(m=>scene3d.remove(m));models3d=[];for(let i=0;i<2;i++){let id=(match.characterIds||sel)[i],model=make3DFighter(id);scene3d.add(model);models3d.push(model)}}
 function update3DFighter(model,p,i){
