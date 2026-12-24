@@ -2,6 +2,7 @@
    Sends provider and page context only; never sends search queries or personal data. */
 (function () {
   window.dataLayer = window.dataLayer || [];
+  import('./firebase-tracking.js').catch(function (error) { console.warn('ToolPilot Firebase tracking unavailable:', error); });
 
   const providers = [
     { host: "hostg.xyz", name: "Hostinger" },
