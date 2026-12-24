@@ -97,7 +97,6 @@ function renderEvents(snap){
   const events=snap.docs.map(d=>({id:d.id,...d.data()}));
   const views=events.filter(e=>e.eventType==="page_view").length;
   const clicks=events.filter(e=>e.eventType==="affiliate_click").length;
-  document.getElementById("events").textContent=events.length;
   const partners={};events.filter(e=>e.eventType==="affiliate_click").forEach(e=>partners[e.partner]=(partners[e.partner]||0)+1);
   document.getElementById("partners").innerHTML=Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([n,c])=>"<li>"+n.replace(/[&<>"]/g,"") +" — "+c+"</li>").join("")||"<li>No clicks recorded yet.</li>";
   document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
@@ -133,7 +132,7 @@ onAuthStateChanged(auth,user=>{
 </section>
 <section id="dashboard" class="panel hidden">
 <div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
-<div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div><div class="metric"><span>All recorded events</span><strong id="events">—</strong></div></div>
+<div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div></div>
 <div class="eyebrow">DATE-BASED ANALYTICS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
 <div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button></div>
 <p class="muted">Period: <strong id="reportRange">—</strong> · <span id="reportStatus" class="status">Waiting for report…</span></p>
