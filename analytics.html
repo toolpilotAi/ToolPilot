@@ -33,6 +33,24 @@ main{width:100%;max-width:none;margin:12px auto;padding:0 10px}
 .overview-info p{margin:0;font-size:13px}
 .overview-info .info-label{font-size:10px;font-weight:850;letter-spacing:1.4px;color:var(--olive);margin-bottom:9px}
 .overview-info strong{color:var(--maroon)}
+.overview-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.overview-chart-card{min-width:0;border:1px solid var(--line);background:#fbf6ec;border-radius:16px;padding:20px 20px 14px;box-shadow:0 8px 22px #46311d0a}
+.overview-chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.overview-chart-head h3{margin:0;font-size:16px}
+.overview-chart-head p{margin:5px 0 0;font-size:12px}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:700}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--maroon)}
+.legend-dot.olive{background:var(--olive)}
+.overview-chart{display:block;width:100%;height:auto;overflow:visible}
+.overview-chart .grid-line{stroke:#dfd3c0;stroke-width:1;stroke-dasharray:3 5}
+.overview-chart .axis-label{fill:#817565;font-size:10px}
+.overview-chart .traffic-line{fill:none;stroke:var(--maroon);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.overview-chart .traffic-point{fill:var(--maroon);stroke:#fbf6ec;stroke-width:2}
+.overview-chart .click-bar{fill:var(--olive);rx:4}
+.chart-empty{padding:48px 12px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:900px){.overview-charts{grid-template-columns:1fr}}
+@media(max-width:720px){.overview-charts{grid-template-columns:1fr;gap:10px}.overview-chart-card{padding:16px 12px 10px}}
 @media(max-width:1000px){.overview-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){body{padding:12px}main{margin:12px auto;padding:0}#dashboard{grid-template-columns:1fr;gap:12px;min-height:0}.sidebar{position:static;min-height:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sidebar-title{width:100%;padding:6px 8px}.nav-button{width:auto;flex:1;text-align:center;margin:0;padding:10px 8px}.dashboard-content .panel{padding:18px}#overviewSection{min-height:0;padding:20px}.overview-heading{padding-bottom:18px}.overview-actions{width:100%}.overview-actions button{flex:1}.overview-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.overview-cards .metric{min-height:125px;padding:15px}.overview-cards .metric strong{font-size:27px;margin-top:16px}.overview-lower{grid-template-columns:1fr;gap:10px}.overview-info{padding:17px}.metric strong{font-size:25px}.report-controls select,.report-controls button{flex:1}.report-controls input{min-width:0;max-width:48%}}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 35px #4531220d}
 .brand{font-weight:800;color:var(--maroon)}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--olive);margin:24px 0 8px}
@@ -148,9 +166,36 @@ function renderEventRows(){
  document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
  document.getElementById("eventRange").textContent=bounds.lifetime?"Lifetime · all recorded dates":bounds.start.toLocaleDateString()+" – "+new Date(bounds.end.getTime()-86400000).toLocaleDateString();
 }
+function renderOverviewCharts(){
+ const today=localDay(new Date()),days=[];
+ for(let i=13;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push({date:d,views:0,clicks:0});}
+ const byDay=new Map(days.map((d,i)=>[d.date.getFullYear()+"-"+d.date.getMonth()+"-"+d.date.getDate(),i]));
+ allEventRows.forEach(e=>{
+  if(!e.createdAt?.toDate)return;
+  const d=e.createdAt.toDate(),key=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(),index=byDay.get(key);
+  if(index===undefined)return;
+  if(e.eventType==="page_view")days[index].views++;
+  if(e.eventType==="affiliate_click")days[index].clicks++;
+ });
+ const labels=days.map(d=>d.date.toLocaleDateString(undefined,{month:"short",day:"numeric"}));
+ const width=720,height=220,left=42,right=12,top=18,bottom=34,plotW=width-left-right,plotH=height-top-bottom;
+ const maxViews=Math.max(1,...days.map(d=>d.views)),viewScale=Math.ceil(maxViews/4)*4||1;
+ const points=days.map((d,i)=>({x:left+i*plotW/(days.length-1),y:top+plotH-(d.views/viewScale)*plotH}));
+ const grid=Array.from({length:5},(_,i)=>{const y=top+i*plotH/4,val=Math.round(viewScale*(4-i)/4);return '<line class="grid-line" x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'"/><text class="axis-label" x="'+(left-9)+'" y="'+(y+3)+'" text-anchor="end">'+val+'</text>';}).join("");
+ const line=points.map(p=>p.x+","+p.y).join(" ");
+ const pointMarks=points.map(p=>'<circle class="traffic-point" cx="'+p.x+'" cy="'+p.y+'" r="4"/>').join("");
+ const xLabels=days.map((d,i)=>i%2===0||i===13?'<text class="axis-label" x="'+(left+i*plotW/(days.length-1))+'" y="'+(height-8)+'" text-anchor="middle">'+labels[i]+'</text>':"").join("");
+ document.getElementById("trafficChart").innerHTML='<svg class="overview-chart" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Page views over the last 14 days">'+grid+'<polyline class="traffic-line" points="'+line+'"/>'+pointMarks+xLabels+'</svg>';
+ const maxClicks=Math.max(1,...days.map(d=>d.clicks)),barTop=top,barBottom=height-bottom,barH=barBottom-barTop,barW=plotW/days.length*.56;
+ const clickGrid=Array.from({length:5},(_,i)=>{const y=barTop+i*barH/4,val=Math.round(maxClicks*(4-i)/4);return '<line class="grid-line" x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'"/><text class="axis-label" x="'+(left-9)+'" y="'+(y+3)+'" text-anchor="end">'+val+'</text>';}).join("");
+ const bars=days.map((d,i)=>{const x=left+i*plotW/(days.length-1)-barW/2,h=d.clicks/maxClicks*barH;return '<rect class="click-bar" x="'+x+'" y="'+(barBottom-h)+'" width="'+barW+'" height="'+Math.max(0,h)+'"/>';}).join("");
+ document.getElementById("affiliateChart").innerHTML='<svg class="overview-chart" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Daily affiliate clicks over the last 14 days">'+clickGrid+bars+xLabels+'</svg>';
+ document.getElementById("trendRange").textContent=labels[0]+" – "+labels[13];
+}
 function renderEvents(snap){
  allEventRows=snap.docs.map(d=>({id:d.id,...d.data()}));
  document.getElementById("events").textContent=allEventRows.length.toLocaleString();
+ renderOverviewCharts();
  try{renderEventRows();}catch(e){document.getElementById("eventRange").textContent=e.message;document.getElementById("eventRows").innerHTML="";}
  status.textContent="Live updates on · showing all recorded events; lifetime totals count all recorded events.";
  updateLifetimeCounts();
@@ -216,6 +261,11 @@ onAuthStateChanged(auth,user=>{
  <div class="metric"><span>Total events</span><strong id="totalEvents">Loading…</strong></div>
  <div class="metric"><span>Events currently loaded</span><strong id="events">—</strong></div>
 </div>
+<div class="overview-charts">
+ <div class="overview-chart-card"><div class="overview-chart-head"><div><h3>Traffic trend</h3><p>Daily page views · last 14 days</p></div><div class="chart-legend"><span><i class="legend-dot"></i> Page views</span></div></div><div id="trafficChart"><div class="chart-empty">Waiting for live event data…</div></div></div>
+ <div class="overview-chart-card"><div class="overview-chart-head"><div><h3>Affiliate activity</h3><p>Daily affiliate clicks · last 14 days</p></div><div class="chart-legend"><span><i class="legend-dot olive"></i> Affiliate clicks</span></div></div><div id="affiliateChart"><div class="chart-empty">Waiting for live event data…</div></div></div>
+</div>
+<p class="muted" style="margin:10px 2px 0">Chart period: <strong id="trendRange">Last 14 days</strong> · charts update with the live event stream.</p>
 <div class="overview-lower">
  <div class="overview-info"><div class="info-label">LIVE CONNECTION</div><h3>Tracking status</h3><p id="status" class="status">Connecting to live event stream…</p></div>
  <div class="overview-info"><div class="info-label">DATA SOURCE</div><h3>Firebase event tracking</h3><p>Website activity is collected in Firestore. Lifetime totals are calculated from recorded events.</p></div>
