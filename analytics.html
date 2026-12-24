@@ -126,8 +126,8 @@ document.getElementById("exportReport").addEventListener("click",()=>{
  const csv=[["Time","Event","Partner","Page","Destination"],...currentReportRows.map(e=>[
   e.createdAt?.toDate?e.createdAt.toDate().toISOString():"",
   e.eventType||"",e.partner||"",e.pagePath||"",e.destination||""
-])].map(row=>row.map(quote).join(",")).join("\\r\\n");
- const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+])].map(row=>row.map(quote).join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="toolpilot-report.csv";a.click();URL.revokeObjectURL(url);
 });
