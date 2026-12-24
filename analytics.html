@@ -12,7 +12,7 @@ main{max-width:1040px;margin:30px auto}.panel{background:var(--panel);border:1px
 h1{font-size:clamp(28px,5vw,40px);margin:0 0 10px}p{color:var(--muted);line-height:1.6}
 input,button{font:inherit;border-radius:9px;padding:12px 14px}input{width:100%;border:1px solid var(--line);background:#fffaf1;color:var(--ink);margin:7px 0 12px}
 button{border:0;background:var(--maroon);color:#fff5e6;font-weight:700;cursor:pointer}button.secondary{background:var(--olive)}.hidden{display:none!important}
-form{max-width:420px}.error{color:#9a3030;font-weight:600}.muted{color:var(--muted);font-size:13px}
+form{max-width:420px}#dashboard{display:grid;gap:20px}.error{color:#9a3030;font-weight:600}.muted{color:var(--muted);font-size:13px}
 .top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:24px 0}
 .metric{padding:18px;border-radius:13px;background:#eee3d1;border:1px solid var(--line)}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:30px}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#eee3d1;color:var(--olive)}td{overflow-wrap:anywhere}
@@ -127,14 +127,17 @@ onAuthStateChanged(auth,user=>{
 <form id="loginForm"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button type="submit">Sign in</button><p id="error" class="error" role="alert"></p></form>
 <p class="muted">This dashboard does not store your password. Firebase Authentication handles sign-in.</p>
 </section>
-<section id="dashboard" class="panel hidden">
-<div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
+<section id="dashboard" class="hidden">
+<section class="panel"><div class="top"><div><h1>Website activity</h1><p id="status" class="status">Connecting…</p></div><div><button id="refresh" class="secondary">Refresh data</button> <button id="logout">Sign out</button></div></div>
 <div class="cards"><div class="metric"><span>Total page views · lifetime</span><strong id="totalViews">Loading…</strong></div><div class="metric"><span>Total affiliate clicks · lifetime</span><strong id="totalClicks">Loading…</strong></div><div class="metric"><span>Total events · lifetime</span><strong id="totalEvents">Loading…</strong></div><div class="metric"><span>All recorded events</span><strong id="events">—</strong></div></div>
-<div class="eyebrow">DATE-BASED ANALYTICS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
+</section>
+<section class="panel" id="reportsSection">
+<div class="eyebrow">REPORTING & INSIGHTS</div><h2>Reports</h2><p>Choose a reporting period to see page views, affiliate clicks and partner performance.</p>
 <div class="report-controls"><select id="reportPreset" aria-label="Report date range"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="customDates" class="report-controls hidden"><input id="reportFrom" type="date" aria-label="Start date"><input id="reportTo" type="date" aria-label="End date"></span><button id="runReport" class="secondary">Run report</button></div>
 <p class="muted">Period: <strong id="reportRange">—</strong> · <span id="reportStatus" class="status">Waiting for report…</span></p>
 <div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
 <h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
-<h2>All events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div>
+</section>
+<section class="panel" id="eventsSection"><h2>All events</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
 </section>
 </main></body></html>
