@@ -80,6 +80,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const login=document.getElementById("loginPanel"),dashboard=document.getElementById("dashboard"),form=document.getElementById("loginForm"),error=document.getElementById("error"),status=document.getElementById("status");
 const fmt=v=>v?.toDate?v.toDate().toLocaleString(): "—";
 let stopEventsListener=null;
+let reportRefreshTimer=null;
 let countRequest=0;
 let reportRequest=0;
 let currentReportRows=[];
@@ -214,10 +215,18 @@ document.querySelectorAll(".nav-button").forEach(button=>button.addEventListener
  const view=button.dataset.view;
  document.querySelectorAll(".nav-button").forEach(item=>item.classList.toggle("active",item===button));
  document.querySelectorAll(".dashboard-view").forEach(panel=>panel.classList.toggle("hidden",panel.id!==({overview:"overviewSection",reports:"reportsSection",events:"eventsSection"}[view])));
- if(view==="reports")loadReport();
+ if(view==="reports"){loadReport();startReportAutoRefresh();}else stopReportAutoRefresh();
 }));
 reportPreset.addEventListener("change",()=>{document.getElementById("customDates").classList.toggle("hidden",reportPreset.value!=="custom");if(reportPreset.value!=="custom")loadReport();});
 document.getElementById("runReport").addEventListener("click",loadReport);
+function startReportAutoRefresh(){
+ if(reportRefreshTimer)clearInterval(reportRefreshTimer);
+ reportRefreshTimer=setInterval(()=>{
+  const reports=document.getElementById("reportsSection");
+  if(reports&&!reports.classList.contains("hidden")&&document.visibilityState==="visible")loadReport();
+ },30000);
+}
+function stopReportAutoRefresh(){if(reportRefreshTimer){clearInterval(reportRefreshTimer);reportRefreshTimer=null;}}
 const eventPreset=document.getElementById("eventPreset");
 eventPreset.addEventListener("change",()=>{document.getElementById("eventCustomDates").classList.toggle("hidden",eventPreset.value!=="custom");try{renderEventRows();}catch(e){document.getElementById("eventRange").textContent=e.message;}});
 document.getElementById("applyEventFilter").addEventListener("click",()=>{try{renderEventRows();}catch(e){document.getElementById("eventRange").textContent=e.message;}});
@@ -234,8 +243,8 @@ document.getElementById("exportReport").addEventListener("click",()=>{
 document.getElementById("logout").addEventListener("click",async()=>{if(stopEventsListener){stopEventsListener();stopEventsListener=null;}await signOut(auth);});
 onAuthStateChanged(auth,user=>{
  login.classList.toggle("hidden",!!user);dashboard.classList.toggle("hidden",!user);
- if(user){startLiveDashboard();loadReport();}
- else if(stopEventsListener){stopEventsListener();stopEventsListener=null;}
+ if(user){startLiveDashboard();}
+ else {stopReportAutoRefresh();if(stopEventsListener){stopEventsListener();stopEventsListener=null;}}
 });
 </script>
 </head>
