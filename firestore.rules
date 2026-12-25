@@ -9,12 +9,13 @@ service cloud.firestore {
     match /events/{eventId} {
       // Public website can create only small, validated analytics events.
       allow create: if request.resource.data.keys().hasAll(['eventType', 'pagePath', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['eventType', 'pagePath', 'createdAt', 'partner', 'destination', 'linkText', 'device'])
+        && request.resource.data.keys().hasOnly(['eventType', 'pagePath', 'createdAt', 'partner', 'destination', 'linkText', 'device', 'source'])
         && request.resource.data.eventType in ['page_view', 'affiliate_click']
         && request.resource.data.pagePath is string
         && request.resource.data.pagePath.size() <= 300
         && request.resource.data.createdAt == request.time
         && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 80))
+        && (!('source' in request.resource.data) || (request.resource.data.source is string && request.resource.data.source.size() <= 80))
         && (
           (request.resource.data.eventType == 'page_view'
             && !('partner' in request.resource.data)
