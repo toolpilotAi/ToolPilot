@@ -39,8 +39,26 @@ function getDeviceSummary(){
   return [device,os,browser].join(" · ").slice(0,80);
 }
 const deviceSummary=getDeviceSummary();
+// Store only the referring site's hostname/category, never its full URL or query string.
+function getTrafficSource(){
+  let host="";
+  try{host=document.referrer?new URL(document.referrer).hostname.toLowerCase():"";}catch{}
+  if(!host||host===location.hostname)return "Direct";
+  if(/(^|\\.)google\\./.test(host))return "Google";
+  if(/(^|\\.)bing\\./.test(host))return "Bing";
+  if(/(^|\\.)yahoo\\./.test(host))return "Yahoo";
+  if(/(^|\\.)duckduckgo\\./.test(host))return "DuckDuckGo";
+  if(/(^|\\.)youtube\\.com$|(^|\\.)youtu\\.be$/.test(host))return "YouTube";
+  if(/(^|\\.)instagram\\.com$/.test(host))return "Instagram";
+  if(/(^|\\.)facebook\\.com$|(^|\\.)fb\\.com$/.test(host))return "Facebook";
+  if(/(^|\\.)tiktok\\.com$/.test(host))return "TikTok";
+  if(/(^|\\.)reddit\\.com$/.test(host))return "Reddit";
+  if(/(^|\\.)linkedin\\.com$/.test(host))return "LinkedIn";
+  return "Other website";
+}
+const trafficSource=getTrafficSource();
 function record(data){
-  addDoc(events,{...data,pagePath:safePath,device:deviceSummary,createdAt:serverTimestamp()})
+  addDoc(events,{...data,pagePath:safePath,device:deviceSummary,source:trafficSource,createdAt:serverTimestamp()})
     .catch(err=>console.warn("ToolPilot analytics event was not saved:",err.code||err.message));
 }
 record({eventType:"page_view"});
