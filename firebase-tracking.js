@@ -19,8 +19,28 @@ initializeAppCheck(app,{
 const db=getFirestore(app);
 const events=collection(db,"events");
 const safePath=location.pathname.slice(0,300);
+// Store only broad categories; never persist raw user-agent strings or unique device identifiers.
+function getDeviceSummary(){
+  const ua=navigator.userAgent||"";
+  const device=/iPad|Tablet|PlayBook|Silk/i.test(ua)?"Tablet":(/Mobi|Android|iPhone|iPod/i.test(ua)?"Mobile":"Desktop");
+  let os="Unknown OS";
+  if(/Android/i.test(ua))os="Android";
+  else if(/iPhone|iPad|iPod/i.test(ua))os="iOS";
+  else if(/Windows/i.test(ua))os="Windows";
+  else if(/Mac OS X|Macintosh/i.test(ua))os="macOS";
+  else if(/CrOS/i.test(ua))os="ChromeOS";
+  else if(/Linux/i.test(ua))os="Linux";
+  let browser="Other browser";
+  if(/Edg\//i.test(ua))browser="Edge";
+  else if(/SamsungBrowser/i.test(ua))browser="Samsung Internet";
+  else if(/Firefox\//i.test(ua))browser="Firefox";
+  else if(/Chrome\//i.test(ua))browser="Chrome";
+  else if(/Safari\//i.test(ua))browser="Safari";
+  return [device,os,browser].join(" · ").slice(0,80);
+}
+const deviceSummary=getDeviceSummary();
 function record(data){
-  addDoc(events,{...data,pagePath:safePath,createdAt:serverTimestamp()})
+  addDoc(events,{...data,pagePath:safePath,device:deviceSummary,createdAt:serverTimestamp()})
     .catch(err=>console.warn("ToolPilot analytics event was not saved:",err.code||err.message));
 }
 record({eventType:"page_view"});
