@@ -164,7 +164,7 @@ function renderEventRows(){
  const bounds=eventBounds();
  const events=bounds.lifetime?allEventRows:allEventRows.filter(e=>e.createdAt?.toDate&&e.createdAt.toDate()>=bounds.start&&e.createdAt.toDate()<bounds.end);
  document.getElementById("eventsFilteredCount").textContent=events.length.toLocaleString();
- document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.device||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
+ document.getElementById("eventRows").innerHTML=events.map(e=>"<tr><td>"+fmt(e.createdAt)+"</td><td>"+(e.eventType||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.partner||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.pagePath||"").replace(/[&<>"]/g,"")+"</td><td>"+(e.destination||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.device||"—").replace(/[&<>"]/g,"")+"</td><td>"+(e.source||"—").replace(/[&<>"]/g,"")+"</td></tr>").join("");
  document.getElementById("eventRange").textContent=bounds.lifetime?"Lifetime · all recorded dates":bounds.start.toLocaleDateString()+" – "+new Date(bounds.end.getTime()-86400000).toLocaleDateString();
 }
 function renderOverviewCharts(){
@@ -232,9 +232,9 @@ eventPreset.addEventListener("change",()=>{document.getElementById("eventCustomD
 document.getElementById("applyEventFilter").addEventListener("click",()=>{try{renderEventRows();}catch(e){document.getElementById("eventRange").textContent=e.message;}});
 document.getElementById("exportReport").addEventListener("click",()=>{
  const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
- const csv=[["Time","Event","Partner","Page","Destination","Device"],...currentReportRows.map(e=>[
+ const csv=[["Time","Event","Partner","Page","Destination","Device","Traffic Source"],...currentReportRows.map(e=>[
   e.createdAt?.toDate?e.createdAt.toDate().toISOString():"",
-  e.eventType||"",e.partner||"",e.pagePath||"",e.destination||"",e.device||""
+  e.eventType||"",e.partner||"",e.pagePath||"",e.destination||"",e.device||"",e.source||""
 ])].map(row=>row.map(quote).join(",")).join("\r\n");
  const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -287,7 +287,7 @@ onAuthStateChanged(auth,user=>{
 <div class="cards"><div class="metric"><span>Page views · selected period</span><strong id="reportViews">—</strong></div><div class="metric"><span>Affiliate clicks · selected period</span><strong id="reportClicks">—</strong></div><div class="metric"><span>Total events · selected period</span><strong id="reportEvents">—</strong></div></div>
 <h3>Affiliate clicks by partner · selected period</h3><ul id="reportPartners"><li>Loading…</li></ul>
 </section>
-<section class="panel dashboard-view hidden" id="eventsSection"><h2>All events</h2><p>Filter recorded events by date. New events continue appearing live within the selected period.</p><div class="report-controls"><select id="eventPreset" aria-label="Filter events by date"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="eventCustomDates" class="report-controls hidden"><input id="eventFrom" type="date" aria-label="Events start date"><input id="eventTo" type="date" aria-label="Events end date"></span><button id="applyEventFilter" class="secondary" type="button">Apply filter</button></div><p class="muted">Showing <strong id="eventsFilteredCount">—</strong> events · <span id="eventRange">Last 7 days</span></p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th><th>Device</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
+<section class="panel dashboard-view hidden" id="eventsSection"><h2>All events</h2><p>Filter recorded events by date. New events continue appearing live within the selected period.</p><div class="report-controls"><select id="eventPreset" aria-label="Filter events by date"><option value="lifetime">Lifetime</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option></select><span id="eventCustomDates" class="report-controls hidden"><input id="eventFrom" type="date" aria-label="Events start date"><input id="eventTo" type="date" aria-label="Events end date"></span><button id="applyEventFilter" class="secondary" type="button">Apply filter</button></div><p class="muted">Showing <strong id="eventsFilteredCount">—</strong> events · <span id="eventRange">Last 7 days</span></p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Partner</th><th>Page</th><th>Destination</th><th>Device</th><th>Traffic Source</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
 </div>
 </section>
 </main></body></html>
