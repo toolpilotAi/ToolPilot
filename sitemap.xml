@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://toolpilotai.github.io/ToolPilot/</loc></url>
-  <url><loc>https://toolpilotai.github.io/ToolPilot/blog.html</loc></url>
+  <url><loc>https://toolpilotai.github.io/ToolPilot/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://toolpilotai.github.io/ToolPilot/blog.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://toolpilotai.github.io/ToolPilot/how-to-create-a-website.html</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://toolpilotai.github.io/ToolPilot/hostinger.html</loc></url>
   <url><loc>https://toolpilotai.github.io/ToolPilot/systemeio.html</loc></url>
   <url><loc>https://toolpilotai.github.io/ToolPilot/blog-systemeio-guide.html</loc></url>
