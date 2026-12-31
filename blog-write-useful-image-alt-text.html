@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Learn how to write useful image alt text for a website. See when to describe an image, when to use empty alt text and how to avoid keyword stuffing.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://toolpilotai.github.io/ToolPilot/blog-write-useful-image-alt-text.html">
+<meta property="og:title" content="How to Write Useful Image Alt Text for Your Website — ToolPilot">
+<meta property="og:description" content="A practical beginner guide to accessible image descriptions, decorative images and better website content.">
+<meta property="og:url" content="https://toolpilotai.github.io/ToolPilot/blog-write-useful-image-alt-text.html"><meta property="og:type" content="article"><meta property="og:site_name" content="ToolPilot"><meta name="twitter:card" content="summary">
+<title>How to Write Useful Image Alt Text for Your Website — ToolPilot</title><link rel="stylesheet" href="styles.css">
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+i:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MPNBQQ7J');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MPNBQQ7J" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>ToolPilot</span></a><nav><a href="blog.html">Blog</a><a href="guides.html">Beginner guides</a><a href="index.html#directory">Explore tools</a><a class="nav-cta" href="index.html">Home ↗</a></nav></header>
+<main class="content-page blog-article">
+<p class="eyebrow">WEBSITE BUILDING · ACCESSIBILITY · CONTENT</p>
+<h1>How to write useful image alt text for your website</h1>
+<p class="blog-lead">Images can explain a product, show a process or help someone understand a chart. Visitors who cannot see an image need an equivalent way to understand its purpose. Thoughtful alternative text (alt text) makes important image information available to screen-reader users and can also help search engines interpret images. The key is to describe the image's purpose—not to stuff it with keywords.</p>
+<p class="article-updated">Updated: December 31, 2026 · Practical beginner guide</p>
+<h2>What is alt text?</h2>
+<p>Alt text is a text alternative added to an image in HTML with the <code>alt</code> attribute. Assistive technologies can read it when an image communicates information or performs an action. It can also appear when an image cannot load. Alt text is not the same as a caption: a caption is visible to everyone, while alt text provides an alternative for people who cannot perceive the image.</p>
+<p>There is no single description that fits every image. The correct wording depends on why the image is on the page and what nearby text already explains.</p>
+<h2>First decide what the image is doing</h2>
+<h3>1. Informative images</h3>
+<p>An informative image adds information that is not already explained nearby. Write a short alternative that communicates the important meaning. If a photo shows the result of a tutorial, describe the result that matters to the reader rather than listing every visual detail.</p>
+<p><strong>Example:</strong> <code>alt="A completed three-column project timeline with milestones marked by month"</code></p>
+<h3>2. Decorative images</h3>
+<p>If an image is only visual decoration, or its information is already fully conveyed by adjacent text, use an empty alt attribute: <code>alt=""</code>. This tells assistive technology it can ignore the image. Do not omit the attribute entirely on an ordinary informative image.</p>
+<p><strong>Example:</strong> <code>&lt;img src="divider-flower.png" alt=""&gt;</code></p>
+<h3>3. Functional images</h3>
+<p>When an image is the only content inside a link or button, describe the action or destination—not simply what the icon looks like. If a link already has clear visible text, the image may be decorative and use empty alt text to avoid repeating the same label.</p>
+<p><strong>Example:</strong> An image-only search button could use <code>alt="Search"</code>, because its function is to start a search.</p>
+<h3>4. Complex images</h3>
+<p>Charts, diagrams, maps and infographics may contain more information than fits in a short description. Give the image a concise identifying alternative, then provide the important data or explanation in nearby page text or a linked detailed description. Do not squeeze an entire chart into one enormous alt attribute.</p>
+<h2>A simple method for writing alt text</h2>
+<ol><li><strong>Ask why the image is here.</strong> Does it explain something, perform a function, or add decoration?</li><li><strong>Identify what the reader needs.</strong> Focus on the relevant subject, relationship, result or action.</li><li><strong>Write naturally and briefly.</strong> Use a phrase or sentence that makes sense in the surrounding page.</li><li><strong>Remove details that do not help.</strong> Mention colours, backgrounds or tiny visual features only when they matter.</li><li><strong>Check the surrounding text.</strong> Avoid repeating a nearby caption or link label when the image adds nothing new.</li><li><strong>Read it in context.</strong> Imagine hearing the paragraph with the alt text where the image appears. Does it still make sense?</li></ol>
+<h2>Examples: weak vs useful descriptions</h2>
+<table><thead><tr><th scope="col">Image purpose</th><th scope="col">Less useful</th><th scope="col">More useful</th></tr></thead><tbody>
+<tr><th scope="row">Product photo showing laptop ports</th><td><code>alt="Laptop"</code></td><td><code>alt="Laptop side view showing two USB-C ports and a headphone jack"</code></td></tr>
+<tr><th scope="row">Chart comparing monthly visits</th><td><code>alt="Chart"</code></td><td><code>alt="Line chart showing monthly visits rising from January to April"</code>, with exact values explained nearby</td></tr>
+<tr><th scope="row">Decorative abstract shape</th><td><code>alt="Green abstract design shape"</code></td><td><code>alt=""</code></td></tr>
+<tr><th scope="row">Linked magnifying-glass icon</th><td><code>alt="Magnifying glass icon"</code></td><td><code>alt="Search"</code></td></tr>
+</tbody></table>
+<p>These are examples, not fixed templates. If nearby text already communicates the chart's trend, the chart image may need a different treatment. Consider the image's actual purpose on that page.</p>
+<h2>Common alt-text mistakes to avoid</h2>
+<ul><li><strong>Keyword stuffing:</strong> repeating search phrases or adding unrelated keywords makes the description harder to use.</li><li><strong>Starting every description with “image of”.</strong> Screen readers already identify image content; use the space for useful information.</li><li><strong>Describing every visual detail.</strong> A long inventory can hide the point the image is meant to communicate.</li><li><strong>Using a filename as a description.</strong> Names such as <code>IMG_0842-final-v3.jpg</code> do not explain an image's purpose.</li><li><strong>Leaving informative images without alternatives.</strong> Missing alt text can cause assistive technology to announce a filename or other unhelpful content.</li><li><strong>Putting essential instructions only in an image.</strong> Include important instructions, labels and data as real page text too.</li><li><strong>Forgetting image-only controls.</strong> A button or link needs an accessible name that explains what it does.</li></ul>
+<h2>How to add alt text in HTML</h2>
+<p>For an informative image, include the <code>alt</code> attribute inside the image element:</p>
+<pre><code>&lt;img src="project-timeline.png" alt="Project timeline showing research, design and launch milestones"&gt;</code></pre>
+<p>For a purely decorative image, use an empty value:</p>
+<pre><code>&lt;img src="soft-background-pattern.svg" alt=""&gt;</code></pre>
+<p>For a linked image that acts as a home link, describe the destination or action if no visible text provides that information:</p>
+<pre><code>&lt;a href="index.html"&gt;&lt;img src="site-mark.svg" alt="ToolPilot home"&gt;&lt;/a&gt;</code></pre>
+<p>In a website builder or content management system, look for the image's alternative-text or alt-text field. The label and location differ between platforms. Add the description to the image itself rather than relying on a filename or caption to be announced automatically.</p>
+<h2>A quick image accessibility review before publishing</h2>
+<ol><li>List the images that communicate information or provide a control.</li><li>Check that each informative image has an appropriate text alternative.</li><li>Confirm that decorative images use an empty alt value.</li><li>Check that image-only buttons and links have names describing their function.</li><li>For charts and diagrams, make sure important information is also available as text.</li><li>Review the page with images unavailable and see whether its meaning and actions remain clear.</li><li>If possible, test with a screen reader or ask someone who uses assistive technology to review it.</li></ol>
+<p>Automated accessibility checkers can find missing alt attributes, but they cannot reliably decide whether a description is meaningful or whether an image should be decorative. Human review is still needed.</p>
+<h2>Does alt text help SEO?</h2>
+<p>Google says it uses alt text, computer-vision systems and page content to understand images. Helpful descriptions can make images easier to interpret and may support image discovery. That does not mean adding keywords to every image will improve rankings. Write accurate alternatives first, use relevant images in useful page context and avoid treating alt text as a shortcut to search visibility.</p>
+<p>Image accessibility is one part of a useful website. For more foundational steps, see ToolPilot's <a href="how-to-create-a-website.html">beginner guide to creating a website</a> and explore the <a href="guides.html">ToolPilot beginner guides</a>.</p>
+<h2>Reliable references</h2>
+<ul><li><a href="https://www.w3.org/WAI/tutorials/images/" target="_blank" rel="noopener noreferrer">W3C WAI: Images Tutorial</a> — explains informative, decorative, functional and complex images.</li><li><a href="https://www.w3.org/WAI/tutorials/images/decision-tree/" target="_blank" rel="noopener noreferrer">W3C WAI: Alt decision tree</a> — helps decide what alternative text is appropriate.</li><li><a href="https://developers.google.com/search/docs/appearance/google-images" target="_blank" rel="noopener noreferrer">Google Search Central: Google Images best practices</a> — explains image discovery and the role of useful alt text.</li></ul>
+<p class="blog-note">This guide is educational and does not certify a website as accessible or guarantee search rankings. Review the full page and applicable accessibility requirements for your audience and location.</p>
+<p><a href="blog.html">← Back to all ToolPilot articles</a></p>
+</main>
+<footer class="footer"><div class="footer-links"><a href="index.html">Home</a><a href="guides.html">Beginner guides</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="affiliate-disclosure.html">Affiliate disclosure</a></div><div class="footer-bottom"><span>© <span id="year"></span> ToolPilot</span><span>Independent digital tools directory</span></div></footer>
+<script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body></html>
